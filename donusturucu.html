@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Belge Dönüştürücü · PDF ⇄ Word ⇄ Excel</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--text:#1d2330;--muted:#6b7385;--line:#e2e5ec;--accent:#2b6cff;--accent2:#1b4fd1;--ok:#13804a;--err:#c0332b}
+@media (prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1a1f2a;--text:#e8ebf2;--muted:#9099ad;--line:#2b3242;--accent:#5b8cff;--accent2:#7aa2ff;--ok:#43c283;--err:#ff7a70}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:26px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 14px}
+.verbar{position:sticky;top:0;z-index:50;text-align:center;font-size:13px;color:var(--muted);background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 1px 6px rgba(0,0,0,.06);padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px));letter-spacing:.2px}
+.verbar b{color:var(--text);font-weight:700}
+.verbar a{color:inherit;text-decoration:none}
+.verbar a:hover{text-decoration:underline}
+.verbar .sep{margin:0 8px;opacity:.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+#drop{border:2px dashed var(--line);border-radius:14px;padding:34px 16px;text-align:center;cursor:pointer;transition:.15s;background:var(--card)}
+#drop.over,#drop:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--card))}
+#drop b{font-size:17px}
+#drop small{display:block;color:var(--muted);margin-top:6px}
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.settings label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+select,button{font:inherit}
+select{width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--text)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.file{padding:14px 0;border-top:1px solid var(--line)}
+.file:first-child{border-top:0;padding-top:0}
+.fname{font-weight:600;word-break:break-all}
+.fsize{color:var(--muted);font-size:13px;margin-left:6px;font-weight:400}
+.file .row{margin-top:8px}
+.file select{width:auto;min-width:220px;flex:1}
+button{border:0;border-radius:9px;padding:9px 16px;cursor:pointer;background:var(--accent);color:#fff;font-weight:600}
+button:hover{background:var(--accent2)}
+button:disabled{opacity:.5;cursor:default}
+button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:500}
+a.dl{display:inline-block;padding:9px 16px;border-radius:9px;background:var(--ok);color:#fff;font-weight:600;text-decoration:none}
+.bar{height:5px;background:var(--line);border-radius:3px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.status{font-size:13px;color:var(--muted);margin-top:6px;min-height:18px}
+.status.err{color:var(--err)}
+.note{font-size:13px;color:var(--muted)}
+.note li{margin:3px 0}
+#toast{color:var(--err);font-size:14px;margin:0 0 12px;min-height:0}
+#printArea{display:none}
+@media print{
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important}
+  #printArea section.docx{box-shadow:none!important;margin:0!important;break-after:page}
+}
+</style>
+</head>
+<body>
+<div class="verbar" id="verbar"></div>
+<main>
+  <h1>Belge Dönüştürücü</h1>
+  <p class="sub">PDF · Word · Excel arasında dönüştürme. Her şey tarayıcınızda yapılır, dosyalarınız hiçbir yere gönderilmez.</p>
+
+  <p id="toast"></p>
+
+  <div id="drop">
+    <b>Dosyaları buraya sürükleyin</b> veya tıklayıp seçin
+    <small>.pdf · .docx · .xlsx (birden fazla dosya seçebilirsiniz)</small>
+    <input id="picker" type="file" multiple hidden accept=".pdf,.docx,.xlsx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+  </div>
+
+  <div class="card" id="listCard" hidden>
+    <div id="list"></div>
+    <div class="row" style="margin-top:14px">
+      <button id="runAll">Tümünü dönüştür</button>
+      <button id="clear" class="ghost">Listeyi temizle</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <b>Ayarlar</b>
+    <div class="settings" style="margin-top:12px">
+      <div>
+        <label for="optOcr">Taranmış PDF'ler için OCR (Türkçe + İngilizce)</label>
+        <select id="optOcr">
+          <option value="auto">Otomatik (sayfada metin yoksa OCR yap)</option>
+          <option value="always">Her zaman OCR yap</option>
+          <option value="off">Kapalı</option>
+        </select>
+      </div>
+      <div>
+        <label for="optPdfWord">PDF → Word modu</label>
+        <select id="optPdfWord">
+          <option value="edit">Düzenlenebilir (metin konumları korunur)</option>
+          <option value="image">Birebir görünüm (sayfa resmi olarak)</option>
+        </select>
+      </div>
+      <div style="align-self:end">
+        <label class="chk"><input type="checkbox" id="optNum" checked> PDF → Excel'de sayıları sayı olarak aktar</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="card note">
+    <b style="color:var(--text)">Bilmeniz gerekenler</b>
+    <ul>
+      <li><b>Word/Excel → PDF</b> görünüm olarak çok yakın sonuç verir. "PDF — yazdırma ile" seçeneği metni seçilebilir (vektör) PDF üretir: açılan pencerede yazıcı olarak "PDF olarak kaydet"i seçin.</li>
+      <li><b>PDF → Word/Excel</b> dönüşümünde PDF'te paragraf ve hücre kavramı olmadığı için yerleşim tahmin edilir. Karmaşık sayfalarda küçük kaymalar olabilir. Birebir görünüm gerekiyorsa "Birebir görünüm" modunu kullanın.</li>
+      <li>OCR ilk kullanımda dil verisini indirir (birkaç MB) ve yavaştır.</li>
+      <li>Eski biçimler (.doc, .xls) desteklenmez; Word/Excel'de "Farklı kaydet → .docx / .xlsx" yapın.</li>
+    </ul>
+  </div>
+</main>
+<div id="printArea"></div>
+
+<script>
+'use strict';
+/* ================= Kütüphane yükleyici (ihtiyaç olunca yüklenir) ================= */
+const CDN = {
+  pdfjs:        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+  pdfjsWorker:  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+  exceljs:      'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js',
+  pdfmake:      'https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/pdfmake.min.js',
+  pdfmakeFonts: 'https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/vfs_fonts.js',
+  jszip:        'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+  docxPreview:  'https://cdn.jsdelivr.net/npm/docx-preview@0.3.3/dist/docx-preview.min.js',
+  docx:         'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.js',
+  html2canvas:  'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
+  jspdf:        'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+  mammoth:      'https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js',
+  tesseract:    'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'
+};
+const _loaded = {};
+function loadScript(url){
+  if(_loaded[url]) return _loaded[url];
+  return _loaded[url] = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = url; s.onload = res;
+    s.onerror = () => { delete _loaded[url]; rej(new Error('Kütüphane yüklenemedi (internet bağlantısını kontrol edin): ' + url.split('/').slice(-1)[0])); };
+    document.head.appendChild(s);
+  });
+}
+const _L = {};
+async function lib(name){
+  if(typeof window !== 'undefined' && window.__lib && window.__lib[name]) return window.__lib[name];
+  if(_L[name]) return _L[name];
+  switch(name){
+    case 'pdfjs':
+      await loadScript(CDN.pdfjs); window.pdfjsLib.GlobalWorkerOptions.workerSrc = CDN.pdfjsWorker;
+      return _L[name] = window.pdfjsLib;
+    case 'exceljs': await loadScript(CDN.exceljs); return _L[name] = window.ExcelJS;
+    case 'pdfmake': await loadScript(CDN.pdfmake); await loadScript(CDN.pdfmakeFonts); return _L[name] = window.pdfMake;
+    case 'docx': { // docx-preview ile aynı global adı (docx) kullanır; yüklenince hemen yakala
+      const prev = window.docx; await loadScript(CDN.docx); _L[name] = window.docx; window.docx = prev; return _L[name]; }
+    case 'docxPreview': {
+      await loadScript(CDN.jszip);
+      const prev = window.docx; await loadScript(CDN.docxPreview); _L[name] = window.docx; window.docx = prev; return _L[name]; }
+    case 'html2canvas': await loadScript(CDN.html2canvas); return _L[name] = window.html2canvas;
+    case 'jspdf': await loadScript(CDN.jspdf); return _L[name] = window.jspdf;
+    case 'mammoth': await loadScript(CDN.mammoth); return _L[name] = window.mammoth;
+    case 'tesseract': await loadScript(CDN.tesseract); return _L[name] = window.Tesseract;
+  }
+  throw new Error('Bilinmeyen kütüphane: ' + name);
+}
+
+/* ================= Sürüm / lisans çubuğu ================= */
+const APP_INFO = { name: 'Belge Dönüştürücü', version: '1.0', year: '2026', owner: '', license: 'AGPL v3.0', licenseUrl: 'https://www.gnu.org/licenses/agpl-3.0.html' };
+if(typeof document !== 'undefined' && document.getElementById('verbar')){
+  const bar = document.getElementById('verbar');
+  const mk = (t) => { const s = document.createElement('span'); s.textContent = t; return s; };
+  const sep = () => { const s = document.createElement('span'); s.className = 'sep'; s.textContent = '|'; return s; };
+  const a = document.createElement('a'); a.href = APP_INFO.licenseUrl; a.target = '_blank'; a.rel = 'noopener'; a.textContent = APP_INFO.license;
+  const nm = document.createElement('b'); nm.textContent = APP_INFO.name;
+  bar.append(nm, sep(), mk('v' + APP_INFO.version), sep(), mk('© ' + APP_INFO.year + (APP_INFO.owner ? ' ' + APP_INFO.owner : '')), sep(), a);
+  document.title = APP_INFO.name + ' v' + APP_INFO.version + ' · PDF ⇄ Word ⇄ Excel';
+}
+
+/* ================= Yardımcılar ================= */
+const T = pt => Math.round(pt * 20);               // pt -> twip
+const pad2 = n => String(n).padStart(2, '0');
+const canvasBlob = (c, type, q) => new Promise(res => c.toBlob(res, type, q));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function renderPdfPage(page, scale){
+  const v = page.getViewport({ scale });
+  const c = document.createElement('canvas');
+  c.width = Math.ceil(v.width); c.height = Math.ceil(v.height);
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+  await page.render({ canvasContext: ctx, viewport: v }).promise;
+  return c;
+}
+
+/* ================= PDF metin çıkarma → satırlar / bölmeler ================= */
+// item: {x, base, size, w, text, bold}  (pt, sol-üst orijinli)
+function buildLines(items){
+  items = items.filter(i => i.text && i.text.trim().length);
+  items.sort((a, b) => a.base - b.base || a.x - b.x);
+  const lines = [];
+  for(const it of items){
+    let line = null;
+    for(let k = lines.length - 1; k >= Math.max(0, lines.length - 6); k--){
+      const L = lines[k];
+      if(Math.abs(L.base - it.base) < Math.max(L.size, it.size) * 0.35){ line = L; break; }
+    }
+    if(!line){ line = { base: it.base, size: it.size, items: [] }; lines.push(line); }
+    line.items.push(it);
+    if(it.size > line.size) line.size = it.size;
+  }
+  for(const line of lines){
+    line.items.sort((a, b) => a.x - b.x);
+    const segs = []; let cur = null;
+    for(const it of line.items){
+      if(cur && it.x - cur.end > it.size * 1.5){ segs.push(cur); cur = null; }
+      if(!cur){
+        cur = { x: it.x, end: it.x + it.w, size: it.size, runs: [{ text: it.text, bold: !!it.bold, size: it.size }] };
+      } else {
+        const gap = it.x - cur.end;
+        const last = cur.runs[cur.runs.length - 1];
+        const needSpace = gap > it.size * 0.12 && !/\s$/.test(last.text) && !/^\s/.test(it.text);
+        const txt = (needSpace ? ' ' : '') + it.text;
+        if(last.bold === !!it.bold && Math.abs(last.size - it.size) < 0.6) last.text += txt;
+        else cur.runs.push({ text: txt, bold: !!it.bold, size: it.size });
+        cur.end = Math.max(cur.end, it.x + it.w);
+        if(it.size > cur.size) cur.size = it.size;
+      }
+    }
+    if(cur) segs.push(cur);
+    for(const s of segs) s.text = s.runs.map(r => r.text).join('');
+    line.segs = segs;
+    line.top = line.base - line.size * 0.95;
+    delete line.items;
+  }
+  return lines.filter(l => l.segs.length).sort((a, b) => a.top - b.top);
+}
+
+async function pdfTextLines(page, vp, pdfjs){
+  const tc = await page.getTextContent();
+  try { await page.getOperatorList(); } catch(e){}
+  const cache = {};
+  const isBold = fn => {
+    if(fn in cache) return cache[fn];
+    let b = false;
+    try { const f = page.commonObjs.get(fn); b = /bold|black|heavy|semibold|demi/i.test((f && f.name) || ''); } catch(e){}
+    return cache[fn] = b;
+  };
+  const items = [];
+  for(const it of tc.items){
+    if(!it.str) continue;
+    const t = pdfjs.Util.transform(vp.transform, it.transform);
+    const size = Math.hypot(t[2], t[3]) || it.height || 10;
+    items.push({ x: t[4], base: t[5], size, w: it.width || 0, text: it.str, bold: isBold(it.fontName) });
+  }
+  return buildLines(items);
+}
+
+async function ocrLines(page, worker){
+  const scale = 2.2;
+  const canvas = await renderPdfPage(page, scale);
+  const { data } = await worker.recognize(canvas);
+  const items = [];
+  for(const line of (data.lines || [])){
+    const h = (line.bbox.y1 - line.bbox.y0) / scale;
+    const size = Math.max(5, h * 0.8);
+    const base = line.bbox.y1 / scale - size * 0.2;
+    for(const w of (line.words || [])){
+      if(!w.text || !w.text.trim() || w.confidence < 20) continue;
+      items.push({ x: w.bbox.x0 / scale, base, size, w: (w.bbox.x1 - w.bbox.x0) / scale, text: w.text, bold: false });
+    }
+  }
+  return buildLines(items);
+}
+
+async function extractPdfPages(file, o, st){
+  const pdfjs = await lib('pdfjs');
+  const pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const n = pdf.numPages, pages = [];
+  let worker = null;
+  try{
+    for(let p = 1; p <= n; p++){
+      st(`Sayfa ${p}/${n} okunuyor…`, (p - 1) / n);
+      const page = await pdf.getPage(p);
+      const vp = page.getViewport({ scale: 1 });
+      let lines = [];
+      if(o.ocr !== 'always') lines = await pdfTextLines(page, vp, pdfjs);
+      const chars = lines.reduce((a, l) => a + l.segs.reduce((b, s) => b + s.text.trim().length, 0), 0);
+      let ocr = false;
+      if(o.ocr === 'always' || (o.ocr === 'auto' && chars < 3)){
+        if(!worker){
+          st('OCR dil verisi yükleniyor (ilk seferde biraz sürebilir)…');
+          const Tess = await lib('tesseract');
+          worker = await Tess.createWorker('tur+eng');
+        }
+        st(`Sayfa ${p}/${n} OCR ile okunuyor…`, (p - 1) / n);
+        lines = await ocrLines(page, worker); ocr = true;
+      }
+      pages.push({ w: vp.width, h: vp.height, lines, ocr, num: p });
+    }
+  } finally { if(worker) await worker.terminate(); }
+  return { pdf, pages };
+}
+
+/* ================= PDF → Word ================= */
+async function pdfToDocx(file, o, st){
+  const DX = await lib('docx');
+  let sections = [];
+  if(o.pdfWord === 'image'){
+    const pdfjs = await lib('pdfjs');
+    const pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+    for(let p = 1; p <= pdf.numPages; p++){
+      st(`Sayfa ${p}/${pdf.numPages} görüntüye çevriliyor…`, (p - 1) / pdf.numPages);
+      const page = await pdf.getPage(p);
+      const vp = page.getViewport({ scale: 1 });
+      const canvas = await renderPdfPage(page, 1.8);
+      const buf = await (await canvasBlob(canvas, 'image/jpeg', 0.92)).arrayBuffer();
+      const wpx = vp.width * 96 / 72 * 0.99, hpx = vp.height * 96 / 72 * 0.99;
+      sections.push({
+        properties: { page: { size: { width: T(vp.width), height: T(vp.height) }, margin: { top: 0, bottom: 0, left: 0, right: 0, header: 0, footer: 0 } } },
+        children: [new DX.Paragraph({
+          spacing: { before: 0, after: 0, line: 240 },
+          children: [new DX.ImageRun({ data: new Uint8Array(buf), type: 'jpg', transformation: { width: wpx, height: hpx } })]
+        })]
+      });
+    }
+  } else {
+    const { pages } = await extractPdfPages(file, o, st);
+    st('Word belgesi oluşturuluyor…', 0.95);
+    sections = pages.map(pg => {
+      let minX = Infinity, minTop = Infinity;
+      for(const l of pg.lines){ minTop = Math.min(minTop, l.top); for(const s of l.segs) minX = Math.min(minX, s.x); }
+      if(!pg.lines.length){ minX = 36; minTop = 36; }
+      minX = Math.max(0, Math.floor(minX)); minTop = Math.max(0, Math.floor(minTop));
+      let cursor = minTop; const paras = [];
+      for(const l of pg.lines){
+        const lh = Math.max(l.size * 1.2, 6);
+        const before = Math.max(0, l.top - cursor);
+        cursor += before + lh;
+        const first = l.segs[0];
+        const tabStops = l.segs.slice(1).map(s => ({ type: DX.TabStopType.LEFT, position: T(s.x - minX) }));
+        const children = [];
+        l.segs.forEach((s, i) => s.runs.forEach((r, j) => {
+          const text = (i === 0 && j === 0) ? r.text.replace(/^\s+/, '') : r.text;
+          children.push(new DX.TextRun({
+            children: (i > 0 && j === 0) ? [new DX.Tab(), text.replace(/^\s+/, '')] : [text],
+            size: Math.max(2, Math.round(r.size * 2)), bold: r.bold, font: 'Arial'
+          }));
+        }));
+        paras.push(new DX.Paragraph({
+          spacing: { before: T(before), after: 0, line: T(lh), lineRule: DX.LineRuleType.EXACT },
+          indent: { left: T(Math.max(0, first.x - minX)) },
+          tabStops, children
+        }));
+      }
+      return {
+        properties: { page: { size: { width: T(pg.w), height: T(pg.h) }, margin: { top: T(minTop), bottom: 0, left: T(minX), right: 0, header: 0, footer: 0 } } },
+        children: paras.length ? paras : [new DX.Paragraph('')]
+      };
+    });
+  }
+  const doc = new DX.Document({ creator: APP_INFO.name, sections });
+  return { blob: await DX.Packer.toBlob(doc), ext: 'docx' };
+}
+
+/* ================= PDF → Excel ================= */
+function parseNum(raw){
+  const t = String(raw).trim();
+  if(!t || t.length > 20) return null;
+  if(/^-?0\d/.test(t)) return null;                                   // 007 gibi: metin kalsın
+  if(/^-?\d+$/.test(t)) return Number(t);
+  if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) return Number(t.replace(/\./g, '').replace(',', '.'));
+  if(/^-?\d{1,3}(,\d{3}){2,}(\.\d+)?$/.test(t) || /^-?\d{1,3}(,\d{3})+\.\d+$/.test(t)) return Number(t.replace(/,/g, ''));
+  if(/^-?\d+,\d+$/.test(t)) return Number(t.replace(',', '.'));
+  if(/^-?\d+\.\d+$/.test(t)) return Number(t);
+  return null;
+}
+
+function median(a){ const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; }
+// Tablo sütunlarını bul: en sık görülen bölme sayısı (N) sütun sayısıdır.
+function planColumns(lines){
+  const hist = {};
+  for(const l of lines) if(l.segs.length >= 2) hist[l.segs.length] = (hist[l.segs.length] || 0) + 1;
+  let N = 0, best = 0;
+  for(const k of Object.keys(hist)) if(hist[k] > best || (hist[k] === best && Number(k) > N)){ best = hist[k]; N = Number(k); }
+  if(N < 2){
+    let min = Infinity, max = 0;
+    for(const l of lines) for(const s of l.segs){ min = Math.min(min, s.x); max = Math.max(max, s.end); }
+    return { N: 1, cols: min < Infinity ? [{ left: min, center: (min + max) / 2, width: max - min }] : [] };
+  }
+  const ref = lines.filter(l => l.segs.length === N);
+  const cols = [];
+  for(let i = 0; i < N; i++){
+    const left = median(ref.map(l => l.segs[i].x)), end = median(ref.map(l => l.segs[i].end));
+    cols.push({ left, center: median(ref.map(l => (l.segs[i].x + l.segs[i].end) / 2)), end });
+  }
+  cols.forEach((c, i) => { c.width = (i < N - 1 ? cols[i + 1].left - c.left : c.end - c.left + 10); });
+  return { N, cols };
+}
+function colOf(plan, line, segIdx){
+  const cols = plan.cols, s = line.segs[segIdx];
+  if(cols.length <= 1) return 0;
+  if(line.segs.length === plan.N) return segIdx;
+  if(line.segs.length >= 2){
+    const c = (s.x + s.end) / 2; let bi = 0, bd = Infinity;
+    cols.forEach((col, i) => { const d = Math.abs(col.center - c); if(d < bd){ bd = d; bi = i; } });
+    return bi;
+  }
+  for(let i = cols.length - 1; i >= 0; i--) if(s.x >= cols[i].left - 3) return i;
+  return 0;
+}
+
+async function pdfToXlsx(file, o, st){
+  const EJ = await lib('exceljs');
+  const { pages } = await extractPdfPages(file, o, st);
+  st('Excel dosyası oluşturuluyor…', 0.95);
+  const wb = new EJ.Workbook(); wb.creator = APP_INFO.name;
+  for(const pg of pages){
+    const ws = wb.addWorksheet('Sayfa ' + pg.num);
+    const plan = planColumns(pg.lines);
+    plan.cols.forEach((c, i) => { ws.getColumn(i + 1).width = Math.min(100, Math.max(6, c.width / 5.2 + 2)); });
+    let row = 0, prevBottom = null;
+    for(const l of pg.lines){
+      if(prevBottom !== null && l.top - prevBottom > l.size * 1.0) row += 1;   // boş satır
+      row += 1; prevBottom = l.top + l.size * 1.2;
+      const byCol = {};
+      l.segs.forEach((s, si) => { const ci = colOf(plan, l, si); (byCol[ci] = byCol[ci] || []).push(s); });
+      for(const ci of Object.keys(byCol)){
+        const segs = byCol[ci];
+        const cell = ws.getCell(row, Number(ci) + 1);
+        const txt = segs.map(s => s.text.trim()).join(' ');
+        const num = o.numbers ? parseNum(txt) : null;
+        cell.value = num !== null ? num : txt;
+        if(segs.every(s => s.runs.every(r => r.bold))) cell.font = { bold: true };
+        if(num !== null) cell.alignment = { horizontal: 'right' };
+      }
+    }
+    if(pg.ocr) ws.getCell(1, 1).note = 'Bu sayfa OCR ile okundu; metinleri kontrol edin.';
+  }
+  const buf = await wb.xlsx.writeBuffer();
+  return { blob: new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), ext: 'xlsx' };
+}
+
+/* ================= Excel okuma modeli (Excel → PDF / Word) ================= */
+const isDate = v => Object.prototype.toString.call(v) === '[object Date]';
+const argb = c => (c && c.argb) ? (c.argb.length === 8 ? c.argb.slice(2) : c.argb) : null;
+function colNum(s){ let n = 0; for(const ch of s) n = n * 26 + ch.charCodeAt(0) - 64; return n; }
+function parseRef(a){ const m = /^\$?([A-Z]+)\$?(\d+)$/.exec(a); return { c: colNum(m[1]), r: Number(m[2]) }; }
+
+function fmtValue(v, numFmt){
+  if(v === null || v === undefined) return '';
+  if(typeof v === 'boolean') return v ? 'DOĞRU' : 'YANLIŞ';
+  const f = numFmt || 'General';
+  if(isDate(v)){
+    const hasTime = /h|s/i.test(f.replace(/\[[^\]]*\]|"[^"]*"/g, '')) && !/^General$/.test(f);
+    const hasDate = /d|y/i.test(f.replace(/\[[^\]]*\]|"[^"]*"/g, ''));
+    const d = `${pad2(v.getUTCDate())}.${pad2(v.getUTCMonth() + 1)}.${v.getUTCFullYear()}`;
+    const t = `${pad2(v.getUTCHours())}:${pad2(v.getUTCMinutes())}`;
+    if(f === 'General') return (v.getUTCHours() || v.getUTCMinutes()) ? `${d} ${t}` : d;
+    if(hasDate && hasTime) return `${d} ${t}`;
+    if(hasTime && !hasDate) return t;
+    return d;
+  }
+  if(typeof v === 'number'){
+    const nf = (min, max, grp) => new Intl.NumberFormat('tr-TR', { minimumFractionDigits: min, maximumFractionDigits: max, useGrouping: grp }).format(v);
+    if(f === 'General' || f === '@' || !/[0#?]/.test(f)) return nf(0, 10, false);
+    const sec = f.split(';')[0];
+    const bare = sec.replace(/"[^"]*"/g, '');
+    const m = /\.([0#?]+)/.exec(bare);
+    const dec = m ? m[1].length : 0, minDec = m ? (m[1].match(/0/g) || []).length : 0;
+    const pct = /%/.test(bare), grp = /[#0],[#0]/.test(bare);
+    let sym = (/(₺|\$|€|£)/.exec(sec) || [])[1] || ((/"TL"|\bTL\b/.test(sec)) ? 'TL' : '');
+    const out = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: minDec, maximumFractionDigits: dec, useGrouping: grp }).format(pct ? v * 100 : v);
+    let s = pct ? out + '%' : out;
+    if(sym){ const symPos = sec.indexOf(sym[0]), digPos = sec.search(/[0#?]/); s = (symPos < digPos && sym !== 'TL') ? sym + s : s + ' ' + sym; }
+    return s;
+  }
+  return String(v);
+}
+
+function cellText(cell){
+  let v = cell.value;
+  const unwrap = x => {
+    if(x === null || x === undefined) return '';
+    if(isDate(x) || typeof x !== 'object') return x;
+    if('result' in x) return unwrap(x.result);
+    if(x.richText) return x.richText.map(r => r.text).join('');
+    if(x.text !== undefined) return String(x.text);
+    if(x.error) return String(x.error);
+    return '';
+  };
+  v = unwrap(v);
+  return { text: fmtValue(v, cell.numFmt), isNum: typeof v === 'number' };
+}
+
+function sheetModel(ws){
+  const nR = ws.rowCount, nC = ws.columnCount;
+  const visC = [], visR = [];
+  for(let c = 1; c <= nC; c++) if(!ws.getColumn(c).hidden) visC.push(c);
+  for(let r = 1; r <= nR; r++) if(!ws.getRow(r).hidden) visR.push(r);
+  const merges = {};
+  for(const rng of ((ws.model && ws.model.merges) || [])){
+    const [a, b] = rng.split(':'); const s = parseRef(a), e = parseRef(b || a);
+    for(let r = s.r; r <= e.r; r++) for(let c = s.c; c <= e.c; c++){
+      merges[r + ',' + c] = (r === s.r && c === s.c)
+        ? { colSpan: visC.filter(x => x >= s.c && x <= e.c).length || 1, rowSpan: visR.filter(x => x >= s.r && x <= e.r).length || 1 }
+        : { covered: true };
+    }
+  }
+  const widths = visC.map(c => Math.round((ws.getColumn(c).width || 8.43) * 7 + 5));
+  const edge = e => (e && e.style) ? { color: argb(e.color) || '000000', thick: /thick|medium|double/.test(e.style) } : null;
+  const rows = visR.map(r => {
+    const row = ws.getRow(r);
+    const cells = visC.map(c => {
+      const mg = merges[r + ',' + c];
+      if(mg && mg.covered) return { covered: true };
+      const cell = ws.getCell(r, c);
+      const { text, isNum } = cellText(cell);
+      const f = cell.font || {}, al = cell.alignment || {}, b = cell.border || {}, fl = cell.fill;
+      let h = al.horizontal; if(h === 'centerContinuous') h = 'center';
+      if(!h || h === 'general' || h === 'fill' || h === 'distributed') h = isNum ? 'right' : 'left';
+      return {
+        text, bold: !!f.bold, italic: !!f.italic, underline: !!f.underline, size: f.size || 11, color: argb(f.color),
+        fill: (fl && fl.type === 'pattern' && fl.pattern === 'solid') ? argb(fl.fgColor) : null,
+        align: h === 'justify' ? 'justify' : h, valign: al.vertical || 'bottom',
+        b: { t: edge(b.top), l: edge(b.left), b: edge(b.bottom), r: edge(b.right) },
+        colSpan: mg ? mg.colSpan : 1, rowSpan: mg ? mg.rowSpan : 1
+      };
+    });
+    return { h: row.height || null, cells };
+  });
+  return { name: ws.name, widths, rows };
+}
+
+async function readWorkbookModels(file){
+  const EJ = await lib('exceljs');
+  const wb = new EJ.Workbook();
+  await wb.xlsx.load(await file.arrayBuffer());
+  const models = [];
+  wb.eachSheet(ws => { if(ws.state === 'visible' || !ws.state){ const m = sheetModel(ws); if(m.rows.length && m.widths.length) models.push(m); } });
+  if(!models.length) throw new Error('Çalışma kitabında içerik bulunamadı.');
+  return models;
+}
+
+/* ================= Excel → PDF (pdfmake, vektör) ================= */
+async function xlsxToPdf(file, o, st){
+  const pdfMake = await lib('pdfmake');
+  st('Excel okunuyor…', 0.1);
+  const models = await readWorkbookModels(file);
+  const content = [];
+  let landscapeAny = false;
+  const defs = models.map((m, mi) => {
+    const totalPt = m.widths.reduce((a, b) => a + b, 0) * 0.75;
+    const landscape = totalPt > 540;
+    if(mi === 0) landscapeAny = landscape;
+    const avail = (landscape ? 842 : 595) - 56;
+    const scale = totalPt > avail ? avail / totalPt : 1;
+    const widths = m.widths.map(w => w * 0.75 * scale);
+    const body = m.rows.map(r => r.cells.map(c => {
+      if(c.covered) return {};
+      const bd = c.b;
+      const d = {
+        text: c.text, fontSize: Math.max(4.5, c.size * 0.85 * scale),
+        bold: c.bold, italics: c.italic, decoration: c.underline ? 'underline' : undefined,
+        color: '#' + (c.color || '000000'), alignment: c.align,
+        border: [!!bd.l, !!bd.t, !!bd.r, !!bd.b],
+        borderColor: [bd.l ? '#' + bd.l.color : '#000', bd.t ? '#' + bd.t.color : '#000', bd.r ? '#' + bd.r.color : '#000', bd.b ? '#' + bd.b.color : '#000']
+      };
+      if(c.fill) d.fillColor = '#' + c.fill;
+      if(c.colSpan > 1) d.colSpan = c.colSpan;
+      if(c.rowSpan > 1) d.rowSpan = c.rowSpan;
+      return d;
+    }));
+    const block = [];
+    if(models.length > 1) block.push({ text: m.name, bold: true, fontSize: 12, margin: [0, 0, 0, 6], pageBreak: mi ? 'before' : undefined });
+    else if(mi) block.push({ text: '', pageBreak: 'before' });
+    block.push({ table: { widths, body }, layout: { hLineWidth: () => 0.5, vLineWidth: () => 0.5, paddingLeft: () => 2, paddingRight: () => 2, paddingTop: () => 1.5, paddingBottom: () => 1.5 } });
+    return block;
+  });
+  defs.forEach(b => content.push(...b));
+  st('PDF oluşturuluyor…', 0.6);
+  const dd = { pageSize: 'A4', pageOrientation: landscapeAny ? 'landscape' : 'portrait', pageMargins: [28, 28, 28, 28], defaultStyle: { font: 'Roboto', fontSize: 9 }, content };
+  const blob = await new Promise((res, rej) => { try { pdfMake.createPdf(dd).getBlob(res); } catch(e){ rej(e); } });
+  return { blob, ext: 'pdf' };
+}
+
+/* ================= Excel → Word (docx) ================= */
+async function xlsxToDocx(file, o, st){
+  const DX = await lib('docx');
+  st('Excel okunuyor…', 0.1);
+  const models = await readWorkbookModels(file);
+  const NONE = { style: DX.BorderStyle.NONE, size: 0, color: 'auto' };
+  const sections = models.map(m => {
+    const totalTw = m.widths.reduce((a, b) => a + b, 0) * 15;
+    const landscape = totalTw > 9800;
+    const avail = (landscape ? 16838 : 11906) - 1440;
+    const sc = totalTw > avail ? avail / totalTw : 1;
+    const colTw = m.widths.map(w => Math.max(200, Math.round(w * 15 * sc)));
+    const rows = m.rows.map(r => {
+      const cells = [];
+      r.cells.forEach((c, ci) => {
+        if(c.covered) return;
+        let wTw = 0; for(let k = 0; k < c.colSpan; k++) wTw += colTw[ci + k] || 0;
+        const side = e => e ? { style: DX.BorderStyle.SINGLE, size: e.thick ? 12 : 4, color: e.color } : NONE;
+        const al = { left: DX.AlignmentType.LEFT, center: DX.AlignmentType.CENTER, right: DX.AlignmentType.RIGHT, justify: DX.AlignmentType.JUSTIFIED }[c.align] || DX.AlignmentType.LEFT;
+        const va = { top: DX.VerticalAlign.TOP, center: DX.VerticalAlign.CENTER, bottom: DX.VerticalAlign.BOTTOM }[c.valign] || DX.VerticalAlign.BOTTOM;
+        const lines = String(c.text).split('\n');
+        cells.push(new DX.TableCell({
+          width: { size: wTw, type: DX.WidthType.DXA },
+          columnSpan: c.colSpan > 1 ? c.colSpan : undefined,
+          rowSpan: c.rowSpan > 1 ? c.rowSpan : undefined,
+          verticalAlign: va,
+          shading: c.fill ? { type: DX.ShadingType.CLEAR, fill: c.fill, color: 'auto' } : undefined,
+          borders: { top: side(c.b.t), bottom: side(c.b.b), left: side(c.b.l), right: side(c.b.r) },
+          margins: { top: 20, bottom: 20, left: 70, right: 70 },
+          children: [new DX.Paragraph({
+            alignment: al, spacing: { before: 0, after: 0 },
+            children: lines.map((ln, i) => new DX.TextRun({
+              text: ln, break: i ? 1 : undefined, bold: c.bold, italics: c.italic, underline: c.underline ? {} : undefined,
+              size: Math.max(2, Math.round(c.size * 2)), color: c.color || undefined, font: 'Calibri'
+            }))
+          })]
+        }));
+      });
+      return new DX.TableRow({ height: r.h ? { value: T(r.h), rule: DX.HeightRule.ATLEAST } : undefined, children: cells });
+    });
+    const noB = { top: NONE, bottom: NONE, left: NONE, right: NONE, insideHorizontal: NONE, insideVertical: NONE };
+    const children = [];
+    if(models.length > 1) children.push(new DX.Paragraph({ heading: DX.HeadingLevel.HEADING_2, children: [new DX.TextRun({ text: m.name, bold: true })] }));
+    children.push(new DX.Table({ width: { size: colTw.reduce((a, b) => a + b, 0), type: DX.WidthType.DXA }, columnWidths: colTw, layout: DX.TableLayoutType.FIXED, borders: noB, rows }));
+    return { properties: { page: { size: { orientation: landscape ? DX.PageOrientation.LANDSCAPE : DX.PageOrientation.PORTRAIT }, margin: { top: 720, bottom: 720, left: 720, right: 720 } } }, children };
+  });
+  st('Word belgesi oluşturuluyor…', 0.7);
+  const doc = new DX.Document({ creator: APP_INFO.name, sections });
+  return { blob: await DX.Packer.toBlob(doc), ext: 'docx' };
+}
+
+/* ================= Word → PDF (görüntü tabanlı) ve yazdırma ile PDF ================= */
+async function renderDocxInto(host, file){
+  const DP = await lib('docxPreview');
+  await DP.renderAsync(await file.arrayBuffer(), host, null, { className: 'docx', inWrapper: false, breakPages: true, ignoreLastRenderedPageBreak: false });
+  await sleep(250);   // yazı tipleri/görseller otursun
+}
+
+async function docxToPdf(file, o, st){
+  const h2c = await lib('html2canvas');
+  const { jsPDF } = await lib('jspdf');
+  st('Word belgesi hazırlanıyor…', 0.05);
+  const host = document.createElement('div');
+  host.className = 'render-host';
+  host.style.cssText = 'position:absolute;left:-30000px;top:0;background:#fff';
+  document.body.appendChild(host);
+  try{
+    await renderDocxInto(host, file);
+    const secs = [...host.querySelectorAll('section.docx')];
+    if(!secs.length) throw new Error('Belge sayfaları oluşturulamadı.');
+    let pdf = null;
+    for(let i = 0; i < secs.length; i++){
+      st(`Sayfa ${i + 1}/${secs.length} çiziliyor…`, 0.1 + 0.85 * i / secs.length);
+      const sec = secs[i];
+      const wpt = sec.offsetWidth * 0.75, hpt = sec.offsetHeight * 0.75;
+      const canvas = await h2c(sec, { scale: 2, backgroundColor: '#fff', useCORS: true, logging: false,
+        onclone: d => d.querySelectorAll('.render-host').forEach(h => { h.style.left = '0'; }) });
+      const orient = wpt > hpt ? 'l' : 'p';
+      if(!pdf) pdf = new jsPDF({ unit: 'pt', format: [wpt, hpt], orientation: orient, compress: true });
+      else pdf.addPage([wpt, hpt], orient);
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, wpt, hpt);
+    }
+    return { blob: pdf.output('blob'), ext: 'pdf' };
+  } finally { host.remove(); }
+}
+
+async function docxPrint(file, o, st){
+  st('Word belgesi hazırlanıyor…', 0.2);
+  const area = document.getElementById('printArea');
+  area.innerHTML = '';
+  await renderDocxInto(area, file);
+  const first = area.querySelector('section.docx');
+  const styleEl = document.createElement('style');
+  styleEl.textContent = first ? `@page{size:${first.style.width || '210mm'} ${first.style.minHeight || '297mm'};margin:0}` : '@page{margin:0}';
+  document.head.appendChild(styleEl);
+  window.addEventListener('afterprint', () => { area.innerHTML = ''; styleEl.remove(); }, { once: true });
+  setTimeout(() => window.print(), 100);
+  return { printed: true };
+}
+
+/* ================= Word → Excel (mammoth) ================= */
+async function docxToXlsx(file, o, st){
+  const mammoth = await lib('mammoth');
+  const EJ = await lib('exceljs');
+  st('Word okunuyor…', 0.2);
+  const res = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
+  const doc = new DOMParser().parseFromString(res.value, 'text/html');
+  const wb = new EJ.Workbook(); wb.creator = APP_INFO.name;
+  const all = wb.addWorksheet('Belge');
+  let tableNo = 0;
+
+  const writeTable = (ws, startRow, tbl) => {
+    const occupied = {}; let r = startRow, maxCol = 0;
+    for(const tr of tbl.querySelectorAll('tr')){
+      let c = 1;
+      for(const td of tr.children){
+        if(!/^(TD|TH)$/.test(td.tagName)) continue;
+        while(occupied[r + ',' + c]) c++;
+        const cs = Number(td.getAttribute('colspan') || 1), rs = Number(td.getAttribute('rowspan') || 1);
+        const txt = td.textContent.replace(/\s+\n?/g, ' ').trim();
+        const cell = ws.getCell(r, c);
+        const num = o.numbers ? parseNum(txt) : null;
+        cell.value = num !== null ? num : txt;
+        const isHead = td.tagName === 'TH' || (td.querySelector('strong') && td.textContent.trim() === td.querySelector('strong').textContent.trim());
+        if(isHead) cell.font = { bold: true };
+        cell.alignment = { vertical: 'top', wrapText: true, horizontal: num !== null ? 'right' : 'left' };
+        cell.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
+        for(let dr = 0; dr < rs; dr++) for(let dc = 0; dc < cs; dc++) occupied[(r + dr) + ',' + (c + dc)] = true;
+        if(cs > 1 || rs > 1) ws.mergeCells(r, c, r + rs - 1, c + cs - 1);
+        maxCol = Math.max(maxCol, c + cs - 1);
+        c += cs;
+      }
+      r++;
+    }
+    for(let c = 1; c <= maxCol; c++){
+      let w = 8; ws.getColumn(c).eachCell(cell => { const l = String(cell.value ?? '').length; if(l > w) w = l; });
+      const col = ws.getColumn(c); col.width = Math.max(col.width || 0, Math.min(50, w * 1.1 + 2));
+    }
+    return r;
+  };
+
+  let row = 1;
+  all.getColumn(1).width = 18;
+  for(const el of doc.body.children){
+    if(el.tagName === 'TABLE'){
+      tableNo++;
+      row = writeTable(all, row, el) + 1;
+      writeTable(wb.addWorksheet('Tablo ' + tableNo), 1, el);
+    } else if(/^(P|H[1-6])$/.test(el.tagName)){
+      const t = el.textContent.trim();
+      if(!t){ row++; continue; }
+      const cell = all.getCell(row++, 1);
+      cell.value = t;
+      if(/^H/.test(el.tagName) || (el.querySelector('strong') && el.querySelector('strong').textContent.trim() === t)) cell.font = { bold: true, size: /^H1/.test(el.tagName) ? 16 : 12 };
+    } else if(/^(UL|OL)$/.test(el.tagName)){
+      [...el.querySelectorAll('li')].forEach((li, i) => { all.getCell(row++, 1).value = (el.tagName === 'OL' ? (i + 1) + '. ' : '• ') + li.textContent.trim(); });
+    }
+  }
+  st('Excel dosyası oluşturuluyor…', 0.9);
+  const buf = await wb.xlsx.writeBuffer();
+  return { blob: new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), ext: 'xlsx' };
+}
+
+/* ================= Dönüşüm tablosu ================= */
+const TARGETS = {
+  pdf:  [['docx', 'Word (.docx)'], ['xlsx', 'Excel (.xlsx)']],
+  docx: [['pdf', 'PDF (.pdf)'], ['pdfprint', 'PDF — yazdırma ile (metin seçilebilir)'], ['xlsx', 'Excel (.xlsx)']],
+  xlsx: [['pdf', 'PDF (.pdf)'], ['docx', 'Word (.docx)']]
+};
+const CONV = {
+  'pdf>docx': pdfToDocx, 'pdf>xlsx': pdfToXlsx,
+  'docx>pdf': docxToPdf, 'docx>pdfprint': docxPrint, 'docx>xlsx': docxToXlsx,
+  'xlsx>pdf': xlsxToPdf, 'xlsx>docx': xlsxToDocx
+};
+
+if(typeof window !== 'undefined') window.__api = { buildLines, parseNum, planColumns, colOf, fmtValue, sheetModel, pdfToDocx, xlsxToPdf, xlsxToDocx, docxToXlsx, pdfToXlsx, CONV };
+
+/* ================= Arayüz ================= */
+if(typeof document !== 'undefined' && document.getElementById('drop')){
+  const $ = id => document.getElementById(id);
+  const rows = [];
+  const fmtSize = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+  const toast = msg => { $('toast').textContent = msg; if(msg) setTimeout(() => { if($('toast').textContent === msg) $('toast').textContent = ''; }, 8000); };
+  const getOpts = () => ({ ocr: $('optOcr').value, pdfWord: $('optPdfWord').value, numbers: $('optNum').checked });
+
+  function addFiles(list){
+    for(const f of list){
+      const ext = (f.name.split('.').pop() || '').toLowerCase();
+      if(!TARGETS[ext]){ toast(`"${f.name}" desteklenmiyor. Yalnızca .pdf, .docx ve .xlsx dosyaları (eski .doc/.xls değil).`); continue; }
+      createRow(f, ext);
+    }
+    $('listCard').hidden = rows.length === 0;
+  }
+
+  function createRow(file, ext){
+    const el = document.createElement('div'); el.className = 'file';
+    el.innerHTML = '<div><span class="fname"></span><span class="fsize"></span></div>' +
+      '<div class="row"><select></select><button class="go">Dönüştür</button><a class="dl" hidden>İndir</a><button class="ghost rm" title="Listeden kaldır">✕</button></div>' +
+      '<div class="bar"><i></i></div><div class="status"></div>';
+    el.querySelector('.fname').textContent = file.name;
+    el.querySelector('.fsize').textContent = fmtSize(file.size);
+    const sel = el.querySelector('select');
+    TARGETS[ext].forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = '→ ' + l; sel.appendChild(o); });
+    const r = { file, ext, el, sel, btn: el.querySelector('.go'), dl: el.querySelector('.dl'), status: el.querySelector('.status'), bar: el.querySelector('.bar i'), busy: false };
+    r.btn.onclick = () => runRow(r);
+    el.querySelector('.rm').onclick = () => { if(r.busy) return; if(r.url) URL.revokeObjectURL(r.url); el.remove(); rows.splice(rows.indexOf(r), 1); $('listCard').hidden = rows.length === 0; };
+    $('list').appendChild(el); rows.push(r);
+  }
+
+  async function runRow(r){
+    if(r.busy) return;
+    r.busy = true; r.btn.disabled = true; r.dl.hidden = true; r.status.className = 'status'; r.bar.style.width = '0';
+    const st = (msg, p) => { if(msg) r.status.textContent = msg; if(p !== undefined) r.bar.style.width = Math.round(p * 100) + '%'; };
+    const t0 = Date.now();
+    try{
+      st('Başlıyor…', 0.02);
+      const res = await CONV[r.ext + '>' + r.sel.value](r.file, getOpts(), st);
+      if(res.printed){ st('Yazdırma penceresi açıldı: yazıcı olarak "PDF olarak kaydet"i seçin.', 1); }
+      else {
+        if(r.url) URL.revokeObjectURL(r.url);
+        r.url = URL.createObjectURL(res.blob);
+        r.dl.href = r.url; r.dl.download = r.file.name.replace(/\.[^.]+$/, '') + '.' + res.ext; r.dl.hidden = false;
+        st(`Tamamlandı (${((Date.now() - t0) / 1000).toFixed(1)} sn, ${fmtSize(res.blob.size)})`, 1);
+      }
+    } catch(e){
+      console.error(e); r.status.textContent = 'Hata: ' + (e && e.message ? e.message : e); r.status.classList.add('err'); r.bar.style.width = '0';
+    } finally { r.busy = false; r.btn.disabled = false; }
+  }
+
+  const drop = $('drop'), picker = $('picker');
+  drop.onclick = () => picker.click();
+  picker.onchange = () => { addFiles(picker.files); picker.value = ''; };
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+  $('runAll').onclick = async () => { for(const r of rows.slice()) await runRow(r); };
+  $('clear').onclick = () => { if(rows.some(r => r.busy)) return; rows.forEach(r => { if(r.url) URL.revokeObjectURL(r.url); }); rows.length = 0; $('list').innerHTML = ''; $('listCard').hidden = true; };
+}
+</script>
+</body>
+</html>
