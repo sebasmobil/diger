@@ -123,7 +123,7 @@ const CDN = {
   pdfmakeFonts: 'https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/vfs_fonts.js',
   jszip:        'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
   docxPreview:  'https://cdn.jsdelivr.net/npm/docx-preview@0.3.3/dist/docx-preview.min.js',
-  docx:         'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.js',
+  docx:         'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js',
   html2canvas:  'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
   jspdf:        'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
   mammoth:      'https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js',
@@ -163,7 +163,7 @@ async function lib(name){
 }
 
 /* ================= Sürüm / lisans çubuğu ================= */
-const APP_INFO = { name: 'Belge Dönüştürücü', version: '1.0', year: '2026', owner: '', license: 'AGPL v3.0', licenseUrl: 'https://www.gnu.org/licenses/agpl-3.0.html' };
+const APP_INFO = { name: 'Belge Dönüştürücü', version: '1.1', year: '2026', owner: '', license: 'AGPL v3.0', licenseUrl: 'https://www.gnu.org/licenses/agpl-3.0.html' };
 if(typeof document !== 'undefined' && document.getElementById('verbar')){
   const bar = document.getElementById('verbar');
   const mk = (t) => { const s = document.createElement('span'); s.textContent = t; return s; };
