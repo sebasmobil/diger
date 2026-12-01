@@ -97,7 +97,7 @@ html[data-sbm="light"][data-sbm-color="mono"]{--sbm-accent:#334155;--sbm-accent-
 :root{--bg:var(--sbm-bg);--cd:var(--sbm-card);--ink:var(--sbm-text);--mu:var(--sbm-text2);--pr:var(--sbm-accent);--ac:var(--sbm-amber);--rd:var(--sbm-red);--ok:#2e8b57;--ln:var(--sbm-border2)}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
-header{position:sticky;top:0;z-index:5;background:var(--sbm-header-bg);color:var(--sbm-text);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header{background:var(--sbm-header-bg);color:var(--sbm-text);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:8px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 h1{font-size:17px;margin:0;font-weight:800;flex:1;min-width:140px}
 h2{font-size:16px;margin:0 0 8px}
 .plate{display:inline-flex;align-items:center;border:2px solid #111;border-radius:5px;background:#fff;color:#111;font-weight:800;font-size:15px;letter-spacing:1.5px;padding-right:8px;overflow:hidden}
@@ -118,7 +118,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 .card,.k,.al,main{min-width:0;max-width:100%}
 .rb b,.al b,.k b{overflow-wrap:anywhere}
 img{max-width:100%}
-html,body{overflow-x:hidden}
+html{overflow-x:hidden}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.chip{border:1px solid var(--ln);background:var(--cd);color:var(--ink);border-radius:20px;padding:8px 12px;font:inherit;font-size:14px;min-height:40px}.chip.on{background:var(--pr);color:var(--sbm-on-accent);border-color:var(--pr)}
 label{display:block;font-size:13px;color:var(--mu);margin:8px 0 3px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -131,27 +131,52 @@ label{display:block;font-size:13px;color:var(--mu);margin:8px 0 3px}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--cd);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
 nav button{position:relative;flex:1;background:none;border:0;color:var(--mu);font:inherit;font-size:10px;padding:6px 0;min-height:54px}nav button span{display:block;font-size:19px}nav .on{color:var(--pr);font-weight:700}
 nav .ad span{width:46px;height:46px;line-height:46px;margin:-16px auto 2px;border-radius:50%;background:var(--pr);color:var(--sbm-on-accent);font-size:22px;box-shadow:var(--sbm-shadow),0 2px 10px rgba(var(--sbm-accent-rgb),.4)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:78px;padding:8px 4px;border:1px solid var(--ln);background:var(--sbm-surface2);color:var(--ink);border-radius:var(--sbm-radius);font:inherit;font-size:12.5px;line-height:1.2;text-align:center;overflow-wrap:anywhere;cursor:pointer}
+.tile span{font-size:24px}.tile.on{background:var(--pr);color:var(--sbm-on-accent);border-color:var(--pr);font-weight:700}
+.gh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:8px;border-bottom:2px solid var(--pr)}.gh .mu{font-size:12px}
+.card .row:last-child{border-bottom:0}
+.strip{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 6px}
+.strip .chip,.chips .chip{white-space:nowrap;padding:4px 10px;min-height:32px;font-size:13px}
+.mini{display:flex;align-items:center;gap:6px;padding:4px 11px;min-height:34px;border:1px solid var(--ln);background:var(--cd);color:var(--ink);border-radius:999px;font:inherit;font-size:13px;cursor:pointer}.mini span{font-size:16px}.mini div{display:flex;gap:6px;align-items:baseline}.mini b{font-weight:600;white-space:nowrap}.mini small{color:var(--mu);font-size:12px;white-space:nowrap}
 .bd{position:absolute;top:7px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:var(--rd)}
 .mn{font:inherit;color:var(--ink);text-align:center;cursor:pointer;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--sbm-surface2);border:1px solid var(--ln)}
 .pie{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.pie svg{width:140px}.pie ul{list-style:none;padding:0;margin:0;flex:1;min-width:200px}.pie li{font-size:13px;padding:2px 0}.pie i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 svg text{font-family:inherit}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--sbm-surface2);color:var(--sbm-text);border:1px solid var(--sbm-border2);padding:9px 16px;border-radius:20px;z-index:9}
-#ov{position:fixed;inset:0;background:var(--sbm-overlay);display:flex;align-items:center;justify-content:center;z-index:11}#ov img{max-width:92%;max-height:90%}
-#md{position:fixed;inset:0;background:var(--sbm-overlay);z-index:10;display:flex;justify-content:center;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 12px;overflow:auto}.mc{background:var(--cd);border-radius:14px;width:100%;max-width:560px;padding:14px;position:relative;margin:auto 0}.mc>.card{border:0;padding:0;margin:0;background:transparent}.mc h2{padding-right:52px}.mx{position:absolute;top:8px;right:8px;margin:0}
-body.lk{position:fixed;left:0;right:0;overflow:hidden}#md{overscroll-behavior:contain}#ov{overscroll-behavior:none;touch-action:none}
+#ov{position:fixed;inset:0;background:var(--sbm-overlay);display:flex;align-items:center;justify-content:center;z-index:14}#ov img{max-width:92%;max-height:90%}
+#md,#md2{position:fixed;inset:0;background:var(--sbm-overlay);z-index:10;display:flex;justify-content:center;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 12px;overflow:auto}.mc{background:var(--cd);border-radius:14px;width:100%;max-width:560px;padding:14px;position:relative;margin:auto 0}.mc>.card{border:0;padding:0;margin:0;background:transparent}.mc h2{padding-right:52px;min-height:40px;display:flex;align-items:center}.mx{position:absolute;top:10px;right:10px;margin:0;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;font-size:18px;line-height:1}.mx:focus{outline:none}.mx:focus-visible{outline:2px solid var(--pr)}.ck{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink)}
+body.lk{position:fixed;left:0;right:0;overflow:hidden}#md,#md2{overscroll-behavior:contain}#md2{z-index:12}#ov{overscroll-behavior:none;touch-action:none}
 #pv{max-width:140px;border-radius:8px;margin-top:6px}
 footer{text-align:center;color:var(--mu);font-size:12px;padding:8px}
 #pr{display:none}
 @media print{body>*:not(#pr){display:none!important}#pr{display:block;color:black;background:white}#pr table{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:12px}#pr td,#pr th{border:1px solid gray;padding:3px 5px;text-align:left}}
+/* Kompakt / minimal görünüm */
+input,select,textarea{padding:8px 10px;min-height:40px;border-radius:8px}
+label{margin:6px 0 2px;font-size:12.5px}
+.btn{min-height:40px;padding:8px 14px}
+.row{padding:8px 0}
+.mc{padding:12px}.mc h2{min-height:32px;font-size:16px}
+.btn.mx{width:32px;height:32px;min-height:0;padding:0;font-size:16px;top:8px;right:8px}
+.ei{width:44px;flex:none;text-align:center;padding:4px}
+.btn.sm{margin:0;padding:4px 10px;min-height:32px;font-size:13px}
+.btn.d.sm{background:transparent;color:var(--rd);border:1px solid var(--rd)}
+#md2 input{min-height:34px;padding:4px 8px}
+#md2 .row{padding:3px 0;gap:6px}
+#md2 label{font-size:12px;margin:6px 0 2px}
+#md2 .btn{min-height:34px;padding:4px 12px;font-size:14px}
+#md2 .mu{font-size:12px}
+#top{position:-webkit-sticky;position:sticky;top:0;z-index:5}
+#ib{background:var(--sbm-surface);color:var(--sbm-text2);font-size:12.5px;text-align:center;padding:calc(4px + env(safe-area-inset-top,0px)) 8px 4px;border-bottom:1px solid var(--sbm-border2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style></head><body>
-<header><h1>🚗 Araç Takip</h1><span id="pl"></span><select id="vs" onchange="db.cur=this.value;save();render()"></select></header>
+<div id="top"><div id="ib" role="note"></div><header><h1>🚗 Araç Takip</h1><span id="pl"></span><select id="vs" onchange="db.cur=this.value;save();render()"></select></header></div>
 <main id="app"></main>
-<footer>© sebasmobil · AGPL v3.0 lisansı ile dağıtılır</footer>
 <nav id="nv"></nav><div id="pr"></div>
 <script>
 // ---- Veri ----
-const KEY='sm_arac_v1',$=s=>document.querySelector(s);
-const CATS=[['Yakıt','⛽'],['Trafik Sigortası','🛡️'],['Kasko','🚘'],['MTV','🏛️'],['Bakım/Servis','🔧'],['Lastik','🛞'],['Muayene','📋'],['Otopark','🅿️'],['Otoyol/HGS','🛣️'],['Yıkama','🧼'],['Ceza','⚠️'],['Onarım/Parça','🔩'],['Diğer','📦']];
+const APP_VER='1.0.0',KEY='sm_arac_v1',$=s=>document.querySelector(s);
+const DEFC=[['Yakıt','⛽','fuel'],['Trafik Sigortası','🛡️','ins'],['Kasko','🚘','kasko'],['MTV','🏛️','mtv'],['Bakım/Servis','🔧','bakim'],['Lastik','🛞','lastik'],['Muayene','📋','muayene'],['Otopark','🅿️'],['Otoyol/HGS','🛣️'],['Yıkama','🧼'],['Ceza','⚠️'],['Onarım/Parça','🔩'],['Diğer','📦','other']].map(a=>({n:a[0],i:a[1],k:a[2]||''}));
+const DEF_ST=['Opet','Shell','BP','Petrol Ofisi','Total','Aytemiz','Alpet','Lukoil','Moil'];
 const REM=['Trafik Sigortası','Kasko','MTV','Muayene'];
 const NAV=[['home','🏠','Ana'],['list','🧾','Kayıtlar'],['add','➕','Ekle'],['rep','📊','Rapor'],['more','☰','Menü']],MORE=['trip','rem','veh','set'];
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -186,8 +211,10 @@ function seed(d){
  add({date:off(-5),cat:'Otoyol/HGS',amount:640,tid:'t1',desc:'Yol geçiş ücretleri'});
 }
 // ---- Yardımcılar ----
-const allCats=()=>CATS.map(c=>c[0]).concat(db.cats||[]);
-const icon=c=>(CATS.find(x=>x[0]==c)||[0,'🏷️'])[1];
+const allCats=()=>db.catList.map(c=>c.n);
+const kind=c=>(db.catList.find(x=>x.n==c)||{}).k||'';
+const fuelCat=()=>(db.catList.find(c=>c.k=='fuel')||db.catList[0]||{}).n;
+const icon=c=>(db.catList.find(x=>x.n==c)||{i:'🏷️'}).i;
 const V=()=>db.vehicles.find(v=>v.id==db.cur)||db.vehicles[0];
 const exAll=v=>db.expenses.filter(e=>e.vid==v.id);
 const exps=()=>V()?exAll(V()).sort((a,b)=>b.date.localeCompare(a.date)||b.km-a.km):[];
@@ -195,13 +222,13 @@ const sum=a=>a.reduce((t,e)=>t+(+e.amount||0),0);
 const curKm=v=>Math.max(+v.startKm||0,...exAll(v).map(e=>e.km||0));
 const plate=p=>`<span class="plate"><b>TR</b>${esc(p||'—')}</span>`;
 function toast(t){const e=document.createElement('div');e.id='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2200)}
-function cons(ex){const fu=ex.filter(e=>e.cat=='Yakıt'&&e.km>0&&e.liters>0).sort((a,b)=>a.km-b.km),out=[];let pi=-1;
+function cons(ex){const fu=ex.filter(e=>kind(e.cat)=='fuel'&&e.km>0&&e.liters>0).sort((a,b)=>a.km-b.km),out=[];let pi=-1;
  fu.forEach((e,i)=>{if(e.full){if(pi>=0){let l=0;for(let j=pi+1;j<=i;j++)l+=fu[j].liters;const d=e.km-fu[pi].km;if(d>0)out.push({date:e.date,v:l/d*100})}pi=i}});return out}
 function perKm(v,ex){const ks=ex.map(e=>e.km).filter(k=>k>0);if(!ks.length)return null;const d=Math.max(...ks)-Math.min(+v.startKm||Infinity,...ks);return d>0?sum(ex)/d:null}
 function rems(v){const ex=exAll(v),r=[];
- REM.forEach(c=>{const l=ex.filter(e=>e.cat==c&&e.end).sort((a,b)=>b.end.localeCompare(a.end))[0];if(l){const d=days(l.end);
+ db.catList.filter(x=>['ins','kasko','mtv','muayene'].includes(x.k)).forEach(({n:c})=>{const l=ex.filter(e=>e.cat==c&&e.end).sort((a,b)=>b.end.localeCompare(a.end))[0];if(l){const d=days(l.end);
   r.push({t:c,lv:d<0?'r':d<=30?'y':'g',k:d,x:(d<0?-d+' gün geçti':d+' gün kaldı')+' — '+dt(l.end)+(l.co?' — '+l.co:'')})}});
- const b=ex.filter(e=>e.cat=='Bakım/Servis'&&e.nextKm).sort((a,c)=>c.date.localeCompare(a.date))[0];
+ const b=ex.filter(e=>kind(e.cat)=='bakim'&&e.nextKm).sort((a,c)=>c.date.localeCompare(a.date))[0];
  if(b){const k=b.nextKm-curKm(v);r.push({t:'Sonraki bakım',lv:k<=0?'r':k<=1000?'y':'g',k:k/40,x:(k>0?nf(k)+' km kaldı':nf(-k)+' km geçti')+' — hedef '+nf(b.nextKm)+' km'})}
  return r.sort((a,b)=>a.k-b.k)}
 const alertH=r=>`<div class="al ${r.lv}"><b>${r.t}</b><small>${r.x}</small></div>`;
@@ -223,14 +250,15 @@ home(){const v=V(),ex=exps(),t=iso(new Date()),c=cons(ex),y=ex.filter(e=>e.date>
  return`<div class="g"><div class="k"><small>Bu ay</small><b>${money(sum(ex.filter(e=>e.date.slice(0,7)==t.slice(0,7))))}</b></div><div class="k"><small>Son 12 ay</small><b>${money(sum(y))}</b></div>
  <div class="k"><small>Ort. tüketim</small><b>${c.length?(c.reduce((a,x)=>a+x.v,0)/c.length).toFixed(1)+' L/100 km':'—'}</b></div><div class="k"><small>Km başı maliyet</small><b>${pk?money(pk):'—'}</b></div></div>
  ${actB()}<h2>Yaklaşan ve geciken işler</h2>${al.length?al.map(alertH).join(''):'<div class="card mu">Yaklaşan iş yok. Sigorta, muayene ve bakım tarihleri yakınlaşınca burada görünür.</div>'}
+ <h2>Kategoriler</h2><div class="strip">${(()=>{const cg={};ex.forEach(e=>{(cg[e.cat]=cg[e.cat]||{a:0,n:0}).a+=e.amount;cg[e.cat].n++});return Object.entries(cg).sort((a,b)=>b[1].a-a[1].a).map(([k,x])=>`<button class="mini" data-c="${esc(k)}" onclick="catGo(this.dataset.c)"><span>${icon(k)}</span><div><b>${esc(k)}</b><small>${money(x.a)}</small></div></button>`).join('')||'<span class="mu">Henüz kayıt yok.</span>'})()}</div>
  <h2>Son kayıtlar</h2><div class="card">${ex.slice(0,5).map(row).join('')||'<p class="mu">Henüz kayıt yok. "Ekle" ile ilk masrafı girin.</p>'}</div>`},
-add(){const x=edit?db.expenses.find(e=>e.id==edit):{date:iso(new Date()),cat:window.lc||'Yakıt',full:true,km:curKm(V())||''},ks=allCats();photo=x.photo||'';
+add(){const x=edit?db.expenses.find(e=>e.id==edit):{date:iso(new Date()),cat:allCats().includes(window.lc)?window.lc:fuelCat(),full:true,km:curKm(V())||''},ks=allCats();photo=x.photo||'';
  return`<div class="card"><h2>${edit?'Kaydı düzenle':'Masraf ekle'}</h2>
- <label>Kategori</label><input id="c" type="hidden" value="${esc(x.cat)}"><div class="chips">${ks.map(k=>`<button type="button" class="chip ${k==x.cat?'on':''}" data-c="${esc(k)}" onclick="setCat(this.dataset.c)">${icon(k)} ${esc(k)}</button>`).join('')}</div>
+ <label>Kategori</label><input id="c" type="hidden" value="${esc(x.cat)}">${catStrip(x.cat)}
  <label>Tarih</label><input id="d" type="date" value="${x.date||''}">${tsel(x)}
- <div id="bf" class="card" style="margin:8px 0"><div class="two"><div><label>Litre</label><input id="l" type="number" step="0.01" inputmode="decimal" value="${x.liters||''}" oninput="calc()"></div><div><label>Birim fiyat (₺/L)</label><input id="u" type="number" step="0.01" inputmode="decimal" value="${x.unit||''}" oninput="calc()"></div></div>
- <label>İstasyon</label><input id="st" value="${esc(x.station)}" placeholder="Opet, Shell…"><label><input id="fu" type="checkbox" ${x.full?'checked':''}> Depo doldu</label></div>
- <div class="two"><div><label>Tutar (₺)</label><input id="a" type="number" step="0.01" inputmode="decimal" value="${x.amount||''}"></div><div><label>Kilometre</label><input id="k" type="number" inputmode="numeric" value="${x.km||''}"></div></div>
+ <div id="bf" class="card" style="margin:8px 0"><div class="two"><div><label>Litre</label><input id="l" type="number" step="0.01" inputmode="decimal" value="${x.liters||''}" oninput="calc('l')"></div><div><label>Birim fiyat (₺/L)</label><input id="u" type="number" step="0.01" inputmode="decimal" value="${x.unit||''}" oninput="calc('u')"></div></div>
+ <label>İstasyon</label><input id="st" type="hidden" value="${esc(x.station)}">${stChips(x.station||'')}<label class="ck"><input id="fu" type="checkbox" ${x.full?'checked':''}> Depo doldu</label><p class="mu" style="margin:6px 0 0;font-size:12px">Litre × birim fiyat = tutar. Tutarı değiştirirsen birim fiyat, litre veya fiyatı değiştirirsen tutar otomatik güncellenir.</p></div>
+ <div class="two"><div><label>Tutar (₺)</label><input id="a" type="number" step="0.01" inputmode="decimal" value="${x.amount||''}" oninput="calc('a')"></div><div><label>Kilometre</label><input id="k" type="number" inputmode="numeric" value="${x.km||''}"></div></div>
  <div id="bc"><label>Şirket / poliçe no</label><input id="co" value="${esc(x.co)}"></div>
  <div id="be"><label>Bitiş / sonraki tarih</label><input id="en" type="date" value="${x.end||''}"></div>
  <div id="bn"><label>Sonraki bakım km</label><input id="nk" type="number" inputmode="numeric" value="${x.nextKm||''}"></div>
@@ -238,10 +266,10 @@ add(){const x=edit?db.expenses.find(e=>e.id==edit):{date:iso(new Date()),cat:win
  <label>Fatura / fiş fotoğrafı</label><input type="file" accept="image/*" onchange="pick(this)"><img id="pv" ${photo?`src="${photo}"`:'hidden'}>
  <p><button class="btn" onclick="saveExp()">Kaydet</button>${edit?'':'<button class="btn" onclick="saveExp(true)">Kaydet ve yeni ekle</button>'}<button class="btn s" onclick="cancelForm()">Vazgeç</button></p></div>`},
 list(){return`<div class="card"><input placeholder="Ara…" value="${esc(f.q)}" oninput="setF('q',this.value)"><div class="two"><select onchange="setF('c',this.value)"><option value="">Tüm kategoriler</option>${allCats().map(k=>`<option ${k==f.c?'selected':''}>${esc(k)}</option>`).join('')}</select><select onchange="setF('t',this.value)"><option value="">Tüm yolculuklar</option>${(db.trips||[]).filter(t=>t.vid==V().id).map(t=>`<option value="${t.id}" ${t.id==f.t?'selected':''}>${esc(t.name)}</option>`).join('')}</select>
- <div><label>Başlangıç</label><input type="date" value="${f.a}" onchange="setF('a',this.value)"></div><div><label>Bitiş</label><input type="date" value="${f.b}" onchange="setF('b',this.value)"></div></div></div><div class="card" id="lr">${listRows()}</div>`},
+ <div><label>Başlangıç</label><input type="date" value="${f.a}" onchange="setF('a',this.value)"></div><div><label>Bitiş</label><input type="date" value="${f.b}" onchange="setF('b',this.value)"></div></div></div><div id="lr">${listRows()}</div>`},
 rep(){const v=V(),all=exps(),ex=all.filter(e=>!rp||e.date>=off(-rp)),m={};ex.forEach(e=>m[e.cat]=(m[e.cat]||0)+e.amount);
  const mk=[];for(let i=11;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);mk.push(iso(d).slice(0,7))}
- const fu=ex.filter(e=>e.cat=='Yakıt'),st={};fu.forEach(e=>{const s=e.station||'Belirsiz';st[s]=st[s]||{a:0,l:0};st[s].a+=e.amount;st[s].l+=e.liters||0});
+ const fu=ex.filter(e=>kind(e.cat)=='fuel'),st={};fu.forEach(e=>{const s=e.station||'Belirsiz';st[s]=st[s]||{a:0,l:0};st[s].a+=e.amount;st[s].l+=e.liters||0});
  return`<div class="card"><select onchange="rp=+this.value;render()">${[[30,'Son 30 gün'],[90,'Son 3 ay'],[365,'Son 12 ay'],[0,'Tüm zamanlar']].map(o=>`<option value="${o[0]}" ${o[0]==rp?'selected':''}>${o[1]}</option>`).join('')}</select><p>Toplam: <b>${money(sum(ex))}</b></p></div>
  <div class="card"><h2>Kategoriye göre</h2>${pie(Object.entries(m).sort((a,b)=>b[1]-a[1]))}</div>
  <div class="card"><h2>Aylık masraf (son 12 ay)</h2>${bars(mk.map(k=>[k,sum(all.filter(e=>e.date.slice(0,7)==k))]))}</div>
@@ -253,53 +281,56 @@ veh(){
  return`<div class="card">${plate(v.plate)}<h2 style="margin-top:8px">${esc(v.brand+' '+v.model)} ${v.year||''}</h2><div class="mu">${esc(v.fuel)} • ${nf(curKm(v))} km</div>
  <p>Masraflar: <b>${money(tot)}</b><br>Amortisman (alış − güncel değer): <b>${money(am)}</b><br>Toplam sahip olma maliyeti: <b>${money(tot+am)}</b>${dk>0?`<br>Km başı: <b>${money((tot+am)/dk)}</b>`:''}</p>
  <button class="btn s" onclick="editV('${v.id}')">Düzenle</button><button class="btn d" onclick="delV('${v.id}')">Sil</button></div>`}).join('')}`},
-set(){return`<div class="card"><h2>Görünüm</h2><button class="btn s" onclick="SBM.setMode(SBM.resolved()==='light'?'dark':'light')">Açık / koyu tema</button></div>
- <div class="card"><h2>Kendi kategorin</h2><div class="two"><input id="nc" placeholder="Örn. Aksesuar"><button class="btn" onclick="addCat()">Kategori ekle</button></div></div>
+set(){return`<div class="card"><h2>Görünüm</h2><p class="mu">Otomatik seçilirse telefonun açık/koyu ayarını kendisi takip eder.</p><div class="strip">${[['auto','Otomatik'],['light','Açık'],['dark','Koyu']].map(m=>`<button class="chip ${SBM.mode()==m[0]?'on':''}" onclick="SBM.setMode('${m[0]}')">${m[1]}</button>`).join('')}</div></div>
+ <div class="card"><h2>Kategoriler</h2><p class="mu">Kategori ekle, adını veya simgesini değiştir, sil.</p><button class="btn s" onclick="catMgr()">Kategorileri yönet</button></div>
  <div class="card"><h2>Yedek ve dışa aktarma</h2><button class="btn" onclick="exp('json')">Yedekle (JSON)</button><button class="btn s" onclick="$('#im').click()">Geri yükle</button><input id="im" type="file" accept=".json" hidden onchange="imp(this)">
  <button class="btn s" onclick="exp('csv')">Excel (CSV)</button><button class="btn s" onclick="pdf()">PDF masraf dökümü</button></div>
+ <div class="card"><h2>Yakıt istasyonları</h2><p class="mu">Opet, Shell gibi istasyonları ekle, yeniden adlandır veya sil.</p><button class="btn s" onclick="stMgr()">İstasyonları yönet</button></div>
  <div class="card"><h2>Örnek veri</h2><button class="btn s" onclick="delSample()">Örnek verileri sil</button><button class="btn s" onclick="loadSample()">Örnek veri yükle</button></div>
  <div class="card"><h2>Tüm verileri sıfırla</h2><button class="btn d" onclick="resetAll()">Sıfırla</button></div>`}};
 function listRows(){const a=exps().filter(e=>(!f.c||e.cat==f.c)&&(!f.t||e.tid==f.t)&&(!f.a||e.date>=f.a)&&(!f.b||e.date<=f.b)&&(!f.q||(e.desc+e.note+e.cat+(e.station||'')).toLowerCase().includes(f.q.toLowerCase())));
- return`<b>${a.length} kayıt • ${money(sum(a))}</b>`+(a.map(row).join('')||'<p class="mu">Filtreye uyan kayıt yok.</p>')}
+ const g={};a.forEach(e=>(g[e.cat]=g[e.cat]||[]).push(e));const ac=allCats(),ks=ac.filter(k=>g[k]).concat(Object.keys(g).filter(k=>!ac.includes(k)));
+ return`<p><b>${a.length} kayıt • ${money(sum(a))}</b></p>`+(ks.map(k=>`<div class="card"><div class="gh"><span>${icon(k)} <b>${esc(k)}</b> <span class="mu">${g[k].length} kayıt</span></span><b>${money(sum(g[k]))}</b></div>${g[k].map(row).join('')}</div>`).join('')||'<div class="card mu">Filtreye uyan kayıt yok.</div>')}
 function setF(k,v){f[k]=v;$('#lr').innerHTML=listRows()}
 // ---- Eylemler ----
 function go(v){view=v;edit=null;if(v!='veh')ev=null;render();scrollTo(0,0)}
 function editExp(id){edit=id;openWin(VIEWS.add());updForm()}
 function del(id){const e=db.expenses.find(x=>x.id==id);if(!e)return;ask('Kayıt silinsin mi?',`<b>${esc(e.desc||e.cat)}</b><br>${dt(e.date)} • ${money(e.amount)}`,()=>{db.expenses=db.expenses.filter(x=>x.id!=id);save();toast('Kayıt silindi');render()})}
-function updForm(){const c=$('#c').value;$('#bf').hidden=c!='Yakıt';$('#be').hidden=!(REM.includes(c)||c=='Bakım/Servis'||c=='Lastik');$('#bn').hidden=c!='Bakım/Servis';$('#bc').hidden=!['Trafik Sigortası','Kasko'].includes(c)}
-function calc(){const l=+$('#l').value,u=+$('#u').value;if(l>0&&u>0)$('#a').value=(l*u).toFixed(2)}
+function updForm(){const c=$('#c').value;const k=kind(c);$('#bf').hidden=k!='fuel';$('#be').hidden=!['ins','kasko','mtv','muayene','bakim','lastik'].includes(k);$('#bn').hidden=k!='bakim';$('#bc').hidden=!['ins','kasko'].includes(k);ctr()}
+function calc(w){const l=+$('#l').value,u=+$('#u').value,a=+$('#a').value;
+ if(w=='a'){if(l>0&&a>0)$('#u').value=+(a/l).toFixed(2);else if(u>0&&a>0)$('#l').value=+(a/u).toFixed(2)}
+ else if(l>0&&u>0)$('#a').value=+(l*u).toFixed(2)}
 function pick(i){const fl=i.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.6);$('#pv').src=photo;$('#pv').hidden=false};im.src=r.result};r.readAsDataURL(fl)}
 function img(id){const e=db.expenses.find(x=>x.id==id),o=document.createElement('div');o.id='ov';o.onclick=()=>o.remove();o.innerHTML=`<img src="${e.photo}" alt="Fatura">`;document.body.append(o)}
 function saveExp(more){if(!V()){toast('Önce araç ekleyin');return}const g=i=>$('#'+i).value,n=i=>parseFloat(String(g(i)).replace(',','.'))||0,c=g('c'),
- o={id:edit||uid(),vid:V().id,date:g('d'),cat:c,amount:n('a'),km:Math.round(n('k')),desc:g('ds').trim(),note:g('nt').trim(),liters:c=='Yakıt'?n('l'):0,unit:c=='Yakıt'?n('u'):0,full:c=='Yakıt'&&$('#fu').checked,station:g('st').trim(),end:g('en'),nextKm:c=='Bakım/Servis'?Math.round(n('nk')):0,co:g('co').trim(),tid:$('#tr')?g('tr'):'',photo};
+ o={id:edit||uid(),vid:V().id,date:g('d'),cat:c,amount:n('a'),km:Math.round(n('k')),desc:g('ds').trim(),note:g('nt').trim(),liters:kind(c)=='fuel'?n('l'):0,unit:kind(c)=='fuel'?n('u'):0,full:kind(c)=='fuel'&&$('#fu').checked,station:g('st').trim(),end:g('en'),nextKm:kind(c)=='bakim'?Math.round(n('nk')):0,co:g('co').trim(),tid:$('#tr')?g('tr'):'',photo};
  if(!o.date||o.amount<=0){toast('Tarih ve tutar girin');return}
  const i=db.expenses.findIndex(e=>e.id==o.id);if(i>=0){o.sample=db.expenses[i].sample;db.expenses[i]=o}else db.expenses.push(o);window.lc=c;save();toast('Kaydedildi');if($('#md')){closeWin();render()}else if(more&&!edit){render();scrollTo(0,0)}else go('list')}
 function saveV(){const g=i=>$('#'+i).value.trim(),o={id:ev||uid(),brand:g('vb'),model:g('vm'),year:+g('vy'),plate:g('vp').toUpperCase(),fuel:g('vf'),startKm:+g('vk')||0,price:+g('vpr')||0,value:+g('vv')||0};
  if(!o.brand&&!o.model){toast('Marka veya model girin');return}
  const i=db.vehicles.findIndex(v=>v.id==o.id);if(i>=0){o.sample=db.vehicles[i].sample;db.vehicles[i]=o}else{db.vehicles.push(o);db.cur=o.id}closeWin();save();toast('Araç kaydedildi');render()}
 function delV(id){const v=db.vehicles.find(x=>x.id==id);if(!v)return;const ex=db.expenses.filter(e=>e.vid==id);ask('Araç silinsin mi?',`<b>${esc(v.brand+' '+v.model)} ${esc(v.plate)}</b><br>Bu araca ait <b>${ex.length} masraf kaydı</b> (${money(sum(ex))}) ve yolculukları da silinir.`,()=>{db.vehicles=db.vehicles.filter(x=>x.id!=id);db.expenses=db.expenses.filter(e=>e.vid!=id);db.trips=(db.trips||[]).filter(t=>t.vid!=id);if(db.cur==id)db.cur=db.vehicles[0]?.id;save();toast('Araç silindi');render()})}
-function addCat(){const c=$('#nc').value.trim();if(c&&!allCats().includes(c)){db.cats.push(c);save();toast('Kategori eklendi');$('#nc').value=''}}
 function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
 function exp(t){if(t=='json')return dl('arac-takip-yedek.json',JSON.stringify(db),'application/json');
  const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"',h='Tarih;Araç;Kategori;Tutar;KM;Litre;Birim Fiyat;İstasyon;Açıklama;Not;Yolculuk\n';
  dl('masraflar.csv','\ufeff'+h+db.expenses.map(e=>{const v=db.vehicles.find(x=>x.id==e.vid)||{};return[dt(e.date),q(v.plate),q(e.cat),String(e.amount).replace('.',','),e.km||'',e.liters||'',String(e.unit||'').replace('.',','),q(e.station),q(e.desc),q(e.note),q((db.trips||[]).find(t=>t.id==e.tid)?.name)].join(';')}).join('\n'),'text/csv')}
-function imp(i){const fl=i.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.vehicles||!d.expenses)throw 0;ask('Veriler yedekle değiştirilsin mi?','Mevcut tüm araç ve kayıtların silinip yedekteki verilerle değiştirilir.',()=>{db=d;db.cats=db.cats||[];db.trips=db.trips||[];save();go('home')},'Evet, değiştir')}catch(e){toast('Geçersiz yedek dosyası')}};r.readAsText(fl)}
+function imp(i){const fl=i.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.vehicles||!d.expenses)throw 0;ask('Veriler yedekle değiştirilsin mi?','Mevcut tüm araç ve kayıtların silinip yedekteki verilerle değiştirilir.',()=>{db=d;migrate();save();go('home')},'Evet, değiştir')}catch(e){toast('Geçersiz yedek dosyası')}};r.readAsText(fl)}
 function delSample(){const sv=db.vehicles.filter(v=>v.sample).map(v=>v.id),n=db.expenses.filter(e=>e.sample||sv.includes(e.vid)).length;if(!n&&!sv.length)return toast('Silinecek örnek veri yok');ask('Örnek veriler silinsin mi?',`Örnek araç, ona ait <b>${n} kayıt</b> ve örnek yolculuk silinir. Kendi eklediğin diğer araçlar korunur.`,()=>{db.expenses=db.expenses.filter(e=>!e.sample&&!sv.includes(e.vid));db.vehicles=db.vehicles.filter(v=>!v.sample);db.trips=(db.trips||[]).filter(t=>!t.sample);if(!db.vehicles.find(v=>v.id==db.cur))db.cur=db.vehicles[0]?.id;save();toast('Örnek veriler silindi');go(db.vehicles.length?'home':'veh')})}
-function resetAll(){ask('TÜM veriler silinsin mi?',`<b>${db.vehicles.length} araç</b>, <b>${db.expenses.length} masraf kaydı</b> ve tüm yolculuklar silinir. Önce Ayarlar'dan JSON yedek almanı öneririz.`,()=>{db={vehicles:[],expenses:[],cats:[],trips:[]};save();go('veh')},'Evet, hepsini sil')}
+function resetAll(){ask('TÜM veriler silinsin mi?',`<b>${db.vehicles.length} araç</b>, <b>${db.expenses.length} masraf kaydı</b> ve tüm yolculuklar silinir. Önce Ayarlar'dan JSON yedek almanı öneririz.`,()=>{db={vehicles:[],expenses:[],cats:[],trips:[],stations:DEF_ST.slice(),catList:DEFC.map(c=>({...c}))};save();go('veh')},'Evet, hepsini sil')}
 function ask(t,m,fn,b){const o=document.createElement('div');o.id='ov';o.style.padding='16px';o.innerHTML=`<div class="card" style="max-width:380px;margin:0" role="alertdialog" aria-modal="true"><h2>⚠️ ${t}</h2><p>${m}</p><p class="mu">Bu işlem geri alınamaz.</p><button class="btn d" id="ky">${b||'Evet, sil'}</button><button class="btn s" id="kn">Vazgeç</button></div>`;document.body.append(o);$('#kn').onclick=()=>o.remove();$('#ky').onclick=()=>{o.remove();fn()};$('#kn').focus()}
-function loadSample(){if(db.vehicles.find(v=>v.id=='v1'))return toast('Örnek veri zaten yüklü');seed(db);save();go('home')}
+function loadSample(){if(db.vehicles.find(v=>v.id=='v1'))return toast('Örnek veri zaten yüklü');DEFC.forEach(c=>{if(!db.catList.some(x=>x.n==c.n))db.catList.push({...c})});seed(db);save();go('home')}
 function pdf(){const v=V();if(!v)return;const ex=exps(),m={};ex.forEach(e=>m[e.cat]=(m[e.cat]||0)+e.amount);
  $('#pr').innerHTML=`<h2>${esc(v.brand+' '+v.model)} ${v.year||''} — ${esc(v.plate)}</h2><p>Rapor tarihi: ${dt(iso(new Date()))} • Kilometre: ${nf(curKm(v))} • Toplam masraf: <b>${money(sum(ex))}</b></p>
  <table><tr><th>Kategori</th><th>Toplam</th></tr>${Object.entries(m).map(([k,x])=>`<tr><td>${esc(k)}</td><td>${money(x)}</td></tr>`).join('')}</table>
- <table><tr><th>Tarih</th><th>Kategori</th><th>Açıklama</th><th>KM</th><th>Tutar</th></tr>${ex.map(e=>`<tr><td>${dt(e.date)}</td><td>${esc(e.cat)}</td><td>${esc(e.desc)}</td><td>${e.km||''}</td><td>${money(e.amount)}</td></tr>`).join('')}</table><small>sebasmobil • Araç Takip</small>`;print()}
+ <table><tr><th>Tarih</th><th>Kategori</th><th>Açıklama</th><th>KM</th><th>Tutar</th></tr>${ex.map(e=>`<tr><td>${dt(e.date)}</td><td>${esc(e.cat)}</td><td>${esc(e.desc)}</td><td>${e.km||''}</td><td>${money(e.amount)}</td></tr>`).join('')}</table><small>sebasmobil • Araç Takip ${APP_VER}</small>`;print()}
 function render(){if(!db.vehicles.length&&view!='veh'&&view!='set')view='veh';const v=V();
  $('#pl').innerHTML=v?plate(v.plate):'';$('#vs').innerHTML=db.vehicles.map(x=>`<option value="${x.id}" ${v&&x.id==v.id?'selected':''}>${esc(x.brand+' '+x.model)}</option>`).join('');
  $('#app').innerHTML=VIEWS[view]();if(view=='add')updForm();
  $('#nv').innerHTML=NAV.map(n=>{const mo=n[0]=='more',on=mo?MORE.includes(view):n[0]==view,dot=mo&&v&&rems(v).some(r=>r.lv=='r');return`<button class="${on?'on':''} ${n[0]=='add'?'ad':''}" onclick="${mo?'openMenu()':`go('${n[0]}')`}"><span>${n[1]}</span>${n[2]}${dot?'<i class="bd"></i>':''}</button>`}).join('')}
-function setCat(c){$('#c').value=c;document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.c==c));updForm()}
+function setCat(c){$('#c').value=c;document.querySelectorAll('#cs .chip[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c==c));ctr();updForm()}
 // ---- Yolculuk ----
 function tsel(x){const ts=(db.trips||[]).filter(t=>t.vid==V().id);if(!ts.length)return'';const tv=edit?(x.tid||''):(db.activeTrip||'');return`<label>Yolculuk</label><select id="tr"><option value="">Yok</option>${ts.map(t=>`<option value="${t.id}" ${t.id==tv?'selected':''}>${esc(t.name)}</option>`).join('')}</select>`}
-function tripStats(t){const ex=db.expenses.filter(e=>e.tid==t.id),yk=ex.filter(e=>e.cat=='Yakıt'),fu=yk.filter(e=>e.km>0&&e.liters>0).sort((a,b)=>a.km-b.km),ks=ex.map(e=>e.km).filter(k=>k>0),ds=ex.map(e=>e.date).sort();
+function tripStats(t){const ex=db.expenses.filter(e=>e.tid==t.id),yk=ex.filter(e=>kind(e.cat)=='fuel'),fu=yk.filter(e=>e.km>0&&e.liters>0).sort((a,b)=>a.km-b.km),ks=ex.map(e=>e.km).filter(k=>k>0),ds=ex.map(e=>e.date).sort();
  let c=null;if(fu.length>=2&&fu[0].full&&fu[fu.length-1].full){const dd=fu[fu.length-1].km-fu[0].km;if(dd>0)c=fu.slice(1).reduce((a,e)=>a+e.liters,0)/dd*100}
  return{fu,c,d:ks.length?Math.max(...ks)-Math.min(...ks):0,tot:sum(ex),fc:sum(yk),L:yk.reduce((a,e)=>a+(e.liters||0),0),from:ds[0],to:ds[ds.length-1]}}
 const tripCard=t=>{const s=tripStats(t),a=db.activeTrip==t.id,sg=cons(s.fu);
@@ -312,16 +343,43 @@ const tripCard=t=>{const s=tripStats(t),a=db.activeTrip==t.id,sg=cons(s.fu);
  ${a?`<button class="btn" onclick="go('add')">Masraf ekle</button><button class="btn s" onclick="endTrip()">Yolculuğu bitir</button>`:`<button class="btn s" onclick="db.activeTrip='${t.id}';save();render()">Aktif yap</button>`}
  <button class="btn s" onclick="f.t='${t.id}';go('list')">Kayıtları gör</button><button class="btn s" onclick="editTrip('${t.id}')">Düzenle</button><button class="btn d" onclick="delTrip('${t.id}')">Sil</button></div>`};
 function actB(){const t=(db.trips||[]).find(x=>x.id==db.activeTrip&&x.vid==V().id);return t?`<div class="al y"><b>Aktif yolculuk: ${esc(t.name)}</b><small>Yeni masraflar bu yolculuğa eklenir.</small><button class="btn" onclick="go('add')">Masraf ekle</button><button class="btn s" onclick="go('trip')">Yolculuk özeti</button></div>`:''}
-function newTrip(){const n=$('#tn').value.trim();if(!n)return toast('Yolculuk adı girin');const t={id:uid(),vid:V().id,name:n};db.trips.push(t);db.activeTrip=t.id;window.lc='Yakıt';save();toast('Yolculuk başladı');go('add')}
+function newTrip(){const n=$('#tn').value.trim();if(!n)return toast('Yolculuk adı girin');const t={id:uid(),vid:V().id,name:n};db.trips.push(t);db.activeTrip=t.id;window.lc=fuelCat();save();toast('Yolculuk başladı');go('add')}
 function endTrip(){db.activeTrip='';save();toast('Yolculuk bitti');render()}
 function delTrip(id){const t=db.trips.find(x=>x.id==id);if(!t)return;const n=db.expenses.filter(e=>e.tid==id).length;ask('Yolculuk silinsin mi?',`<b>${esc(t.name)}</b><br>Yolculuk özeti silinir. Bağlı ${n} masraf kaydı silinmez, sadece yolculuktan ayrılır.`,()=>{db.expenses.forEach(e=>{if(e.tid==id)e.tid=''});db.trips=db.trips.filter(x=>x.id!=id);if(db.activeTrip==id)db.activeTrip='';save();toast('Yolculuk silindi');render()})}
 // Yazı alanına dokununca içeriği seç; Enter ile sonraki alana geç
 document.addEventListener('focusin',e=>{const t=e.target;if(t.matches('input:not([type=checkbox]):not([type=file]):not([type=date]):not([type=hidden]),textarea'))setTimeout(()=>{try{t.select()}catch(_){}},0)});
 function openWin(h){closeWin();const o=document.createElement('div');o.id='md';o.innerHTML=`<div class="mc" role="dialog" aria-modal="true"><button class="btn s mx" onclick="closeWin()" aria-label="Kapat">✕</button>${h}</div>`;o.onclick=e=>{if(e.target==o)closeWin()};document.body.prepend(o);document.body.style.overflow='hidden'}
-function closeWin(){const o=$('#md');if(o)o.remove();document.body.style.overflow='';edit=null;ev=null}
+function closeWin(){closeWin2();const o=$('#md');if(o)o.remove();document.body.style.overflow='';edit=null;ev=null}
 function openMenu(){const v=V(),n=v?rems(v).filter(r=>r.lv!='g').length:0;
  openWin(`<h2>Menü</h2><div class="g">${[['trip','🧭','Yolculuk',''],['rem','🔔','Uyarılar',n?n+' bekliyor':''],['veh','🚗','Araçlarım',''],['set','⚙️','Ayarlar','']].map(m=>`<button class="k mn" onclick="menuGo('${m[0]}')"><span style="font-size:28px">${m[1]}</span><b>${m[2]}</b><small>${m[3]}</small></button>`).join('')}</div>`)}
 function menuGo(v){closeWin();sy=0;go(v)}
+// ---- Kategoriler ----
+function migrate(){db.trips=db.trips||[];db.stations=db.stations||DEF_ST.slice();if(!db.catList){db.catList=DEFC.map(c=>({...c}));(db.cats||[]).forEach(n=>{if(!db.catList.some(x=>x.n==n))db.catList.splice(db.catList.length-1,0,{n,i:'🏷️',k:''})})}if(!db.catList.some(c=>c.k=='other'))db.catList.push({n:'Diğer',i:'📦',k:'other'})}
+function catStrip(sel){return`<div class="strip" id="cs">${db.catList.map(c=>`<button type="button" class="chip ${c.n==sel?'on':''}" data-c="${esc(c.n)}" onclick="setCat(this.dataset.c)">${esc(c.i)} ${esc(c.n)}</button>`).join('')}<button type="button" class="chip" onclick="catMgr()" aria-label="Kategorileri düzenle">✎</button></div>`}
+function ctr(){}
+function refreshCats(){const c=$('#cs'),h=$('#c');if(c&&h){c.outerHTML=catStrip(h.value);ctr()}}
+function catList(){return db.catList.map((c,i)=>`<div class="row"><input value="${esc(c.i)}" class="ei" onchange="chgCat(${i},'i',this)" aria-label="Simge"><input value="${esc(c.n)}" style="flex:1" onchange="chgCat(${i},'n',this)" aria-label="Kategori adı">${c.k=='other'?'<span class="mu" style="font-size:12px;width:56px;text-align:center">yedek</span>':`<button class="btn d sm" onclick="delCat(${i})">Sil</button>`}</div>`).join('')}
+function catMgr(){openWin2(`<h2>Kategoriler</h2><div class="row"><input id="ci" value="🏷️" class="ei" aria-label="Simge"><input id="cn" style="flex:1" placeholder="Yeni kategori adı"><button class="btn" style="margin:0" onclick="addCat()">Ekle</button></div><label>Mevcut kategoriler (ad veya simgeyi değiştirmek için üstüne yaz)</label><div id="cl">${catList()}</div><p class="mu" style="font-size:12px">"Diğer" yedek kategoridir, silinemez. Silinen kategorinin kayıtları "Diğer"e taşınır.</p><p><button class="btn s" onclick="closeWin2()">Tamam</button></p>`)}
+function addCat(){const n=$('#cn').value.trim(),i=$('#ci').value.trim()||'🏷️';if(!n)return toast('Kategori adı girin');if(allCats().some(x=>x.toLowerCase()==n.toLowerCase()))return toast('Bu kategori zaten var');const oi=db.catList.findIndex(c=>c.k=='other');db.catList.splice(oi<0?db.catList.length:oi,0,{n,i,k:''});save();$('#cn').value='';$('#cl').innerHTML=catList();refreshCats();toast('Kategori eklendi')}
+function chgCat(i,w,el){const c=db.catList[i],v=el.value.trim();
+ if(w=='i'){if(!v){el.value=c.i;return}c.i=v;save();refreshCats();return}
+ if(!v||v==c.n){el.value=c.n;return}
+ if(allCats().some((x,j)=>j!=i&&x.toLowerCase()==v.toLowerCase())){toast('Bu kategori zaten var');el.value=c.n;return}
+ const old=c.n;c.n=v;db.expenses.forEach(e=>{if(e.cat==old)e.cat=v});if(window.lc==old)window.lc=v;if(f.c==old)f.c=v;if($('#c')&&$('#c').value==old)$('#c').value=v;save();refreshCats();toast('Kategori güncellendi')}
+function delCat(i){const c=db.catList[i],n=db.expenses.filter(e=>e.cat==c.n).length;ask('Kategori silinsin mi?',`${esc(c.i)} <b>${esc(c.n)}</b><br>${n?`Bu kategorideki ${n} kayıt silinmez, "Diğer" kategorisine taşınır.`:'Bu kategoride kayıt yok.'}`,()=>{const ot=db.catList.find(x=>x.k=='other');db.expenses.forEach(e=>{if(e.cat==c.n)e.cat=ot.n});if(f.c==c.n)f.c='';if(window.lc==c.n)window.lc='';db.catList.splice(i,1);save();if($('#cl'))$('#cl').innerHTML=catList();if($('#c')&&$('#c').value==c.n){$('#c').value=ot.n;updForm()}refreshCats();toast('Kategori silindi')})}
+// ---- Yakıt istasyonları ----
+function stChips(sel){const l=db.stations||[],a=sel&&!l.includes(sel)?l.concat(sel):l;return`<div class="chips" id="stc">${a.map(n=>`<button type="button" class="chip ${n==sel?'on':''}" data-s="${esc(n)}" onclick="pickSt(this.dataset.s)">${esc(n)}</button>`).join('')}<button type="button" class="chip" onclick="stMgr()">✎ Ekle / Düzenle</button></div>`}
+function pickSt(n){const h=$('#st');h.value=h.value==n?'':n;refreshSt()}
+function refreshSt(){const c=$('#stc'),h=$('#st');if(c&&h)c.outerHTML=stChips(h.value)}
+function openWin2(h){closeWin2();const o=document.createElement('div');o.id='md2';o.innerHTML=`<div class="mc" role="dialog" aria-modal="true"><button class="btn s mx" onclick="closeWin2()" aria-label="Kapat">✕</button>${h}</div>`;o.onclick=e=>{if(e.target==o)closeWin2()};document.body.prepend(o)}
+function closeWin2(){const o=$('#md2');if(o)o.remove()}
+function stList(){return(db.stations||[]).map((n,i)=>`<div class="row"><input value="${esc(n)}" onchange="renSt(${i},this)" aria-label="İstasyon adı"><button class="btn d sm" onclick="delSt(${i})">Sil</button></div>`).join('')||'<p class="mu">Liste boş. Yukarıdan ekleyebilirsin.</p>'}
+function stMgr(){openWin2(`<h2>Yakıt istasyonları</h2><div class="two" style="grid-template-columns:1fr auto;align-items:end"><div><label>Yeni istasyon</label><input id="sn" placeholder="Örn. Petrol Ofisi"></div><button class="btn" style="margin:0" onclick="addSt()">Ekle</button></div><label>Mevcut istasyonlar (adı değiştirmek için yaz)</label><div id="sl">${stList()}</div><p><button class="btn s" onclick="closeWin2()">Tamam</button></p>`)}
+function addSt(){const el=$('#sn'),n=el.value.trim();if(!n)return toast('İstasyon adı girin');if(db.stations.some(x=>x.toLowerCase()==n.toLowerCase()))return toast('Bu istasyon zaten var');db.stations.push(n);save();el.value='';$('#sl').innerHTML=stList();refreshSt();toast('İstasyon eklendi')}
+function renSt(i,el){const old=db.stations[i],n=el.value.trim();if(!n||n==old){el.value=old;return}if(db.stations.some((x,j)=>j!=i&&x.toLowerCase()==n.toLowerCase())){toast('Bu istasyon zaten var');el.value=old;return}
+ db.stations[i]=n;db.expenses.forEach(e=>{if(e.station==old)e.station=n});if($('#st')&&$('#st').value==old)$('#st').value=n;save();refreshSt();toast('İstasyon güncellendi')}
+function delSt(i){const n=db.stations[i],c=db.expenses.filter(e=>e.station==n).length;ask('İstasyon silinsin mi?',`<b>${esc(n)}</b><br>Listeden kalkar. Bu istasyona ait ${c} kayıt silinmez, istasyon adı kayıtlarda kalır.`,()=>{db.stations.splice(i,1);save();if($('#sl'))$('#sl').innerHTML=stList();refreshSt();toast('İstasyon silindi')})}
+function catGo(c){f={q:'',c:c,a:'',b:'',t:''};go('list')}
 function cancelForm(){if($('#md'))closeWin();else go('list')}
 function vForm(e){return`<div class="card"><h2>${ev?'Aracı düzenle':'Araç ekle'}</h2><div class="two"><div><label>Marka</label><input id="vb" value="${esc(e.brand)}"></div><div><label>Model</label><input id="vm" value="${esc(e.model)}"></div>
  <div><label>Yıl</label><input id="vy" type="number" value="${e.year||''}"></div><div><label>Plaka</label><input id="vp" value="${esc(e.plate)}"></div>
@@ -332,14 +390,15 @@ function addV(){ev=null;openWin(vForm({}))}
 function editV(id){ev=id;openWin(vForm(db.vehicles.find(v=>v.id==id)||{}))}
 function editTrip(id){const t=db.trips.find(x=>x.id==id);if(!t)return;openWin(`<div class="card"><h2>Yolculuğu düzenle</h2><label>Yolculuk adı</label><input id="tn2" value="${esc(t.name)}"><p><button class="btn" onclick="saveTrip('${id}')">Kaydet</button><button class="btn s" onclick="closeWin()">Vazgeç</button></p></div>`)}
 function saveTrip(id){const n=$('#tn2').value.trim();if(!n)return toast('Yolculuk adı girin');db.trips.find(x=>x.id==id).name=n;closeWin();save();toast('Kaydedildi');render()}
-document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#md')&&!$('#ov'))closeWin();const r=e.target.closest&&e.target.closest('#md,#app');if(e.key=='Enter'&&r&&e.target.matches('input:not([type=file])')){e.preventDefault();const a=[...r.querySelectorAll('input:not([type=file]):not([type=checkbox]):not([type=hidden]),textarea')].filter(x=>x.offsetParent),i=a.indexOf(e.target);if(i>=0&&a[i+1])a[i+1].focus();else e.target.blur()}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#ov')){if($('#md2'))closeWin2();else if($('#md'))closeWin()}const r=e.target.closest&&e.target.closest('#md2,#md,#app');if(e.key=='Enter'&&r&&e.target.matches('input:not([type=file])')){e.preventDefault();const a=[...r.querySelectorAll('input:not([type=file]):not([type=checkbox]):not([type=hidden]),textarea')].filter(x=>x.offsetParent),i=a.indexOf(e.target);if(i>=0&&a[i+1])a[i+1].focus();else e.target.blur()}});
 // Pencere açıkken arka sayfayı sabitle (yalnızca pencere kaydırılır)
-let sy=0;new MutationObserver(()=>{const on=!!document.querySelector('#md,#ov'),b=document.body,l=b.classList.contains('lk');if(on&&!l){sy=scrollY;b.style.top=-sy+'px';b.classList.add('lk')}else if(!on&&l){b.classList.remove('lk');b.style.top='';scrollTo(0,sy)}}).observe(document.body,{childList:true});
+let sy=0;new MutationObserver(()=>{const on=!!document.querySelector('#md,#md2,#ov'),b=document.body,l=b.classList.contains('lk');if(on&&!l){sy=scrollY;b.style.top=-sy+'px';b.classList.add('lk')}else if(!on&&l){b.classList.remove('lk');b.style.top='';scrollTo(0,sy)}}).observe(document.body,{childList:true});
 // ---- Başlangıç + PWA ----
-db=load();db.trips=db.trips||[];
+db=load();migrate();
 (function(){const c=document.createElement('canvas');c.width=c.height=192;const x=c.getContext('2d');x.fillStyle='#12151c';x.fillRect(0,0,192,192);x.font='110px serif';x.textAlign='center';x.fillText('🚗',96,128);const u=c.toDataURL();
  [['icon'],['apple-touch-icon']].forEach(r=>{const l=document.createElement('link');l.rel=r[0];l.href=u;document.head.append(l)});
  const m=document.createElement('link');m.rel='manifest';m.href=URL.createObjectURL(new Blob([JSON.stringify({name:'Araç Takip',short_name:'Araç Takip',display:'standalone',start_url:location.href,background_color:'#12151c',theme_color:'#12151c',icons:[{src:u,sizes:'192x192',type:'image/png'}]})],{type:'application/manifest+json'}));document.head.append(m)})();
+$('#ib').textContent='Araç Takip '+APP_VER+' | ©sebasmobil 2026 | AGPL v3.0';
 render();
-SBM.onChange(()=>{if(view=='rep')render()});
+SBM.onChange(()=>{if(view=='rep'||view=='set')render()});
 </script></body></html>
