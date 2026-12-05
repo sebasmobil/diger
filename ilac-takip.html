@@ -88,7 +88,7 @@ details label{font-size:.8rem;margin:.6rem 0 .2rem}
 <nav id="nv"></nav>
 <div class="ov" id="ov"></div><div class="ov" id="md"></div>
 <script>
-const VER='1.0.0';
+const VER='1.1.1';
 const $=s=>document.querySelector(s),K='sebasmobil-ilac-v1';
 const TY={oral:['💊','Ağızdan','İçtim'],cilt:['🧴','Cilde sürülen','Sürdüm'],damla:['💧','Damla','Damlattım'],igne:['💉','İğne','Yaptım'],sprey:['🌬️','Sprey','Kullandım'],flaster:['🩹','Flaster','Yapıştırdım'],fitil:['🕯️','Fitil','Kullandım']};
 const TP=[['Günde 1 kez',['08:00']],['Sabah-akşam',['08:00','20:00']],['Günde 3 kez',['08:00','14:00','20:00']],['Gece',['22:00']]];
@@ -130,7 +130,7 @@ else{if(t<now)c='late';b=`<button class=big onclick="take('${k}')">${ty[0]} ${ty
 return `<div class="card ${c}"><div class=hd><b>${ty[0]} ${e(m.n)}</b><span class=tm>${t}</span></div>${m.du?`<div class=mu>Gün ${dn(m)} / ${m.du}${dn(m)==m.du?' · son gün ⚠':''}</div>`:''}${m.nt?`<div class=mu>${e(m.nt)}</div>`:''}${b}</div>`}).join('');
 const px=P.map(m=>{const ty=TY[m.ty]||TY.oral,k=lk(m.id),l=k?S.log[k].ts:0;return `<div class=card><div class=hd><b>${ty[0]} ${e(m.n)}</b></div>${m.nt?`<div class=mu>${e(m.nt)}</div>`:''}<div class=mu>${l?'Son doz: '+hm(new Date(l))+' ('+ag(l)+')':'Henüz kullanılmadı'}</div><button class=big onclick="pn(${m.id})">${ty[0]} ${ty[2]}</button>${l?`<button class=lk style="margin:.4rem 0 0" onclick="undo('${k}')">Son kaydı geri al</button>`:''}</div>`}).join('');
 return ban()+ab()+(D.length?`<div class=prog>${n===D.length?'🎉 Bugünkü ilaçlar tamam!':n+' / '+D.length+' tamamlandı'}</div>`+h:'')+(P.length?`<h2 style="margin-top:.4rem">Gerektiğinde</h2>`+px:'')}
-function vIlac(){const l=S.meds.filter(m=>m.pf==S.set.pf).map(m=>{const ty=TY[m.ty]||TY.oral,low=m.sk!=null&&m.sk<=(m.prn?3:m.t.length*3),x=xw(m);
+function vIlac(){const l=S.meds.filter(m=>m.pf==S.set.pf&&!isA(m)).map(m=>{const ty=TY[m.ty]||TY.oral,low=m.sk!=null&&m.sk<=(m.prn?3:m.t.length*3),x=xw(m);
 return `<div class=card onclick="fo(${m.id})" style="cursor:pointer${m.pz||st(m)!='on'?';opacity:.6':''}"><div class=hd><b>${ty[0]} ${e(m.n)}</b><span class=mu>${ty[1]}</span></div><div class=mu>${m.pz?'⏸ Ara verildi':m.prn?'Gerektiğinde':m.t.join(' · ')}</div><div class=mu style="${ki(m)[1]?'color:var(--wr);font-weight:700':''}">${ki(m)[0]}</div>${m.sk!=null?`<div class=mu style="${low?'color:var(--wr);font-weight:700':''}">${low?'⚠ Az kaldı: ':'Kalan: '}${m.sk} adet</div>`:''}${x?`<div class=mu style="${x[1]?'color:var(--wr);font-weight:700':''}">${x[0]}</div>`:''}${m.sn?`<div class=mu>📦 ${e(m.sn)}</div>`:''}</div>`}).join('');
 return (l||'<div class=em>Henüz ilaç yok.</div>')+`<button class=big onclick="fo()">+ İlaç ekle</button>`}
 let ht='ol',mt='bp',jm='🙂',jv='';
@@ -144,12 +144,39 @@ function cp(t){if(navigator.share){navigator.share({text:t}).catch(()=>{})}else{
 function shr(){const D=doses(),p=S.profs.find(x=>x.id==S.set.pf),n=D.filter(x=>(S.log[x.k]||{}).ts).length;cp((p?p.n+' · ':'')+new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long'})+'\n'+n+'/'+D.length+' ilaç alındı\n'+D.map(x=>((S.log[x.k]||{}).ts?'✓ ':'✗ ')+x.t+' '+x.m.n).join('\n'))}
 const fd2=d=>new Date(d+'T00:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long'});
 function dn(m){return Math.round((new Date(dstr(new Date())+'T00:00:00')-new Date(m.sd+'T00:00:00'))/864e5)+1}
-function st(m){const n=dn(m);return n<1?'wait':m.du>0&&n>m.du?'done':'on'}
-function ki(m){const n=dn(m),b=fd2(m.sd);
+function st(m){if(m.ar)return 'done';const n=dn(m);return n<1?'wait':m.du>0&&n>m.du?'done':'on'}
+function ki(m){const n=dn(m),b=fd2(m.sd);if(m.ar)return ['📦 Arşivlendi · '+b+' – '+fd2(m.ed||m.sd),0];
 if(n<1)return ['Başlangıç: '+b+' ('+(1-n)+' gün sonra)',0];
 if(!m.du)return ['Sürekli · Başlangıç: '+b+' ('+n+'. gün)',0];
 if(n>m.du){const e2=new Date(m.sd+'T00:00:00');e2.setDate(e2.getDate()+m.du-1);return ['✓ Kür tamamlandı · '+b+' – '+fd2(dstr(e2)),0]}
 return ['Gün '+n+' / '+m.du+' · Başlangıç: '+b+(n==m.du?' · ⚠ Bugün son gün':n==m.du-1?' · ⚠ Yarın son gün':''),n>=m.du-1]}
+let it='now',aq='',MB=[];
+const nz=t=>String(t||'').toLocaleLowerCase('tr').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ç/g,'c').replace(/[^a-z0-9]/g,'');
+const fd3=d=>new Date(d+'T00:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'});
+const isA=m=>st(m)=='done';
+function lev(a,b){const d=[];for(let i=0;i<=a.length;i++)d[i]=[i];for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1));return d[a.length][b.length]}
+function sm(a,b){if(!a||!b)return 0;if(a==b)return 2;const n=Math.min(a.length,b.length);if(n>=3&&(a.startsWith(b)||b.startsWith(a)))return 1;return lev(a,b)<=(n<5?1:2)?1:0}
+function nm(){const a=nz(F.n);let b=null;S.meds.forEach(m=>{if(m.pf!=S.set.pf||m.id==F.id)return;const sc=sm(a,nz(m.n));if(sc&&(!b||sc>b.sc))b={m,sc}});return b}
+function ask3(msg,B){const o=$('#md');MB=B;o.innerHTML=`<div class=sh><h2>${msg}</h2>${B.map((b,i)=>`<button class=big style="${i==B.length-1?'background:none;color:var(--tx);border:2px solid var(--bd)':''}" onclick="mb(${i})">${b[0]}</button>`).join('')}</div>`;o.className='ov on'}
+function mb(i){$('#md').className='ov';MB[i][1]()}
+function nq(r){const m=r.m;
+if(r.sc==2){const g=S.meds.filter(x=>x.pf==S.set.pf&&nz(x.n)==nz(m.n)&&x.id!=F.id),l=g.map(x=>x.sd).sort().pop();ask3('“'+e(m.n)+'” daha önce kayıtlı ('+g.length+' kullanım, son başlangıç: '+fd3(l)+'). Yeni bir kullanım olarak eklensin mi?',[['Evet, ekle',()=>{F.nc=1;fs()}],['Vazgeç',()=>{}]])}
+else ask3('“'+e(F.n)+'” yazdın. Daha önce “'+e(m.n)+'” adlı ilaç var. Aynı ilaç mı?',[['Aynı ilaç: “'+e(m.n)+'” olarak kaydet',()=>{F.n=m.n;F.nc=1;fs()}],['Ayrı ilaç, böyle kalsın',()=>{F.nc=1;fs()}],['Vazgeç',()=>{}]])}
+function fa(){if(F.ar){F.ar=0;F.ed='';fs(1);return}ask('Bu ilaç arşive taşınsın mı? Bugün ekranından kalkar, geçmişi saklanır.',()=>{F.ar=1;F.ed=dstr(new Date());fs(1)})}
+function rp(id){const m=S.meds.find(x=>x.id==id);F={...m,t:[...m.t],sd:dstr(new Date()),ar:0,ed:'',pz:0,nc:1,on:'',sk:null};delete F.id;dop=0;fR()}
+function en(m){if(m.ar)return m.ed||m.sd;if(m.du>0&&dn(m)>m.du){const d=new Date(m.sd+'T00:00:00');d.setDate(d.getDate()+m.du-1);return dstr(d)}return ''}
+function dc(m){return Object.keys(S.log).filter(k=>S.log[k].ts&&k.split('|')[1]==m.id).length}
+function vIl(){return `<div class=sg><button class="${it=='now'?'on':''}" onclick="it='now';R()">İlaçlarım</button><button class="${it=='arc'?'on':''}" onclick="it='arc';R()">📦 Arşiv</button></div>`+(it=='arc'?vArs():vIlac())}
+function vArs(){return `<input placeholder="🔍 İlaç ara (ör. parol)" value="${e(aq)}" oninput="aq=this.value;$('#al').innerHTML=aList()" style="margin-bottom:.7rem"><div id=al>${aList()}</div>`}
+function aList(){const q=nz(aq),G={};S.meds.filter(m=>m.pf==S.set.pf).forEach(m=>{const k=nz(m.n);(G[k]=G[k]||[]).push(m)});
+const L=Object.values(G).filter(g=>g.some(isA)&&(!q||nz(g[0].n).includes(q))).sort((a,b)=>{const x=a.map(m=>m.sd).sort().pop(),y=b.map(m=>m.sd).sort().pop();return x<y?1:-1});
+if(!L.length)return `<div class=em>${q?'Bulunamadı.':'Arşivde ilaç yok. Biten veya arşive taşıdığın ilaçlar burada saklanır.'}</div>`;
+return L.map(g=>{g.sort((a,b)=>a.sd<b.sd?1:-1);const ty=TY[g[0].ty]||TY.oral;
+return `<details class=card style="padding:.7rem .9rem"><summary style="color:var(--tx);font-weight:700">${ty[0]} ${e(g[0].n)} <span class=mu>· ${g.length} kullanım · son: ${fd3(g[0].sd)}</span></summary>${g.map(m=>{const d2=en(m),dy=d2?Math.round((new Date(d2)-new Date(m.sd))/864e5)+1:Math.max(dn(m),0);
+return `<div class=hi style="display:block"><b>${fd3(m.sd)} – ${d2?fd3(d2):'devam ediyor'}</b><div class=mu>${dy} gün · ${dc(m)} doz alındı${m.du?' · plan: '+m.du+' gün':''}${m.nt?' · '+e(m.nt):''}</div><div class=row2><button class=sm onclick="fo(${m.id})">Düzenle</button>${isA(m)?`<button class=sm onclick="rp(${m.id})">🔁 Tekrar kullan</button>`:''}</div></div>`}).join('')}</details>`}).join('')}
+function sgH(){const a=nz(F.n);if(!a)return '';const all=[...new Set(S.meds.map(m=>m.n))],L=all.filter(n=>{const b=nz(n);return b!=a&&(b.includes(a)||sm(a,b)>0)}).slice(0,5),ex2=S.meds.filter(m=>m.id!=F.id&&nz(m.n)==a);
+return (ex2.length?`<div class=mu style="margin:.4rem 0;color:var(--ok);font-weight:700">✓ Daha önce kullandın: ${ex2.length} kayıt (son: ${fd3(ex2.map(m=>m.sd).sort().pop())})</div>`:'')+(L.length?`<div class=mu style="margin:.4rem 0 .2rem">Daha önce kullandığın benzer isimler:</div><div class=cw>${L.map(n=>`<button class=c1 data-n="${e(n)}" onclick="pk(this.dataset.n)">${e(n)}</button>`).join('')}</div>`:'')}
+function pk(n){F.n=n;fR()}
 function ab(){return `<div class=ab><button onclick="sy()"><b>🔊</b>Sesli oku</button><button onclick="shr()"><b>📤</b>Özeti paylaş</button></div>`}
 function ban(){const d=S.dr[S.set.pf];if(!d||!d.ap)return '';const df=new Date(d.ap)-new Date();return df>0&&df<1728e5?`<div class=card style="border-color:var(--ac)">📅 Doktor randevusu: ${dtf(new Date(d.ap).getTime())}</div>`:''}
 function vSag(){const t=[['ol','Ölçümler'],['gu','Günlük'],['dr','Doktor']];
@@ -177,24 +204,24 @@ return `<h2 style="margin:.2rem 0 .7rem">⚙️ Ayarlar</h2><div class=card><h2>
 <div class=card><h2>Yedekleme</h2><div class=row2><button class=sm onclick="ex()">Yedeği indir</button><button class=sm onclick="$('#fl').click()">Yedeği yükle</button></div><input type=file id=fl accept=".json" hidden onchange="im(this)"></div>
 <div class=card><h2>Ses ve titreşim</h2><div class=bt><button class="sm ${S.set.sp?'on':''}" onclick="S.set.sp=S.set.sp?0:1;sv();R()">Alarmda sesli oku</button><button class="sm ${S.set.vb!==0?'on':''}" onclick="S.set.vb=S.set.vb===0?1:0;sv();R()">Titreşim</button></div></div>${vProf()}<p class=mu style="text-align:center;margin-top:1rem">sebasmobil · AGPL v3.0<br>Bu uygulama tıbbi tavsiye vermez. İlaçlarınız için doktorunuza danışın.</p>`}
 function sf(v,live){S.set.fs=v;sv();ap();if(!live)R()}
-function R(){const v=tab=='bugun'?vBugun():tab=='ilac'?vIlac():tab=='saglik'?vSag():vAyar();$('#pf').innerHTML=tab=='ayar'?'':pc();$('#gb').className='gb'+(tab=='ayar'?' on':'');$('#mn').innerHTML=v;$('#mn').style.setProperty('--pc',(S.profs.find(p=>p.id==S.set.pf)||{}).c||'');
+function R(){const v=tab=='bugun'?vBugun():tab=='ilac'?vIl():tab=='saglik'?vSag():vAyar();$('#pf').innerHTML=tab=='ayar'?'':pc();$('#gb').className='gb'+(tab=='ayar'?' on':'');$('#mn').innerHTML=v;$('#mn').style.setProperty('--pc',(S.profs.find(p=>p.id==S.set.pf)||{}).c||'');
 $('#dt').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
 $('#nv').innerHTML=[['bugun','🏠','Bugün'],['ilac','💊','İlaçlarım'],['saglik','❤️','Sağlık']].map(t=>`<button class="${tab==t[0]?'on':''}" onclick="tab='${t[0]}';R()"><span>${t[1]}</span>${t[2]}</button>`).join('')}
-function fo(id){dop=0;const m=S.meds.find(x=>x.id==id);F=m?{...m,t:[...m.t]}:{n:'',ty:'oral',t:['08:00'],nt:'',sk:null,pf:S.set.pf,prn:0,pz:0,sn:'',ex:'',sd:dstr(new Date()),du:0};fR()}
+function fo(id){dop=0;const m=S.meds.find(x=>x.id==id);F=m?{...m,t:[...m.t],on:m.n}:{n:'',ty:'oral',t:['08:00'],nt:'',sk:null,pf:S.set.pf,prn:0,pz:0,sn:'',ex:'',sd:dstr(new Date()),du:0};fR()}
 function fR(){const o0=$('#ov'),y0=o0.firstElementChild?o0.firstElementChild.scrollTop:0;$('#ov').innerHTML=`<div class="sh fm"><div class=shh><h2>${F.id?'İlacı düzenle':'Yeni ilaç'}</h2><button class=xb onclick="fx()" aria-label="Kapat">✕</button></div>
-<label>İlaç adı</label><input value="${e(F.n)}" oninput="F.n=this.value" placeholder="Örn: Aspirin">
+<label>İlaç adı</label><input autocomplete=off value="${e(F.n)}" oninput="F.n=this.value;$('#sg2').innerHTML=sgH()" placeholder="Örn: Aspirin"><div id=sg2>${sgH()}</div>
 <label>Türü</label><div class=tg>${Object.entries(TY).map(([k,v])=>`<button class="ch ${F.ty==k?'on':''}" onclick="F.ty='${k}';fR()">${v[0]}<small>${v[1]}</small></button>`).join('')}</div>
 <label>Ne zaman?</label><div class=bt style="margin-bottom:.5rem"><button class="sm ${F.prn?'':'on'}" onclick="F.prn=0;fR()">Belli saatlerde</button><button class="sm ${F.prn?'on':''}" onclick="F.prn=1;fR()">Gerektiğinde</button></div>${F.prn?'':`<div class=cw>${TP.map((p,i)=>`<button class=c1 onclick="F.t=[...TP[${i}][1]];fR()">${p[0]}</button>`).join('')}</div>
 ${F.t.map((t,i)=>`<div class=tr><input type=time value="${t}" onchange="F.t[${i}]=this.value">${F.t.length>1?`<button class=sm onclick="F.t.splice(${i},1);fR()">✕</button>`:''}</div>`).join('')}
 <button class=sm onclick="F.t.push('12:00');fR()">+ Saat ekle</button>`}
 <label>Kaç gün kullanılacak?</label><div class=cw>${[0,3,5,7,10,14].map(n=>`<button class="c1 ${F.du==n?'on':''}" onclick="F.du=${n};fR()">${n?n+' gün':'Sürekli'}</button>`).join('')}</div><input type=number min=1 inputmode=numeric placeholder="Başka gün sayısı yaz" value="${[0,3,5,7,10,14].includes(F.du)?'':F.du}" oninput="F.du=+this.value||0">
 <details ${dop?'open':''} ontoggle="dop=this.open?1:0"><summary>Daha fazla seçenek</summary><label>Başlangıç tarihi</label><input type=date value="${F.sd||''}" onchange="F.sd=this.value"><label>Saklama notu</label><input value="${e(F.sn||'')}" oninput="F.sn=this.value" placeholder="Örn: Buzdolabında sakla"><label>Son kullanma tarihi</label><input type=date value="${F.ex||''}" onchange="F.ex=this.value"><label>Not</label><input value="${e(F.nt||'')}" oninput="F.nt=this.value" placeholder="Örn: Yemekten sonra"><label>Kutuda kalan adet</label><input type=number min=0 value="${F.sk==null?'':F.sk}" oninput="F.sk=this.value===''?null:+this.value"></details>
-${F.id?`<button class=sm style="margin-top:.8rem" onclick="F.pz=!F.pz;fR()">${F.pz?'▶ Kullanıma devam et':'⏸ Ara ver (geçici durdur)'}</button>${F.pz?'<div class=mu>Ara verilen ilaç için hatırlatma yapılmaz.</div>':''}`:''}<button class=big onclick="fs()">Kaydet</button>${F.id?`<button class="big wr" onclick="fd()">Sil</button>`:''}<button class=big style="background:none;color:var(--tx);border:2px solid var(--bd)" onclick="fx()">Vazgeç</button></div>`;$('#ov').className='ov on';o0.firstElementChild.scrollTop=y0}
+${F.id?`<button class=sm style="margin-top:.8rem" onclick="F.pz=!F.pz;fR()">${F.pz?'▶ Kullanıma devam et':'⏸ Ara ver (geçici durdur)'}</button>${F.pz?'<div class=mu>Ara verilen ilaç için hatırlatma yapılmaz.</div>':''}`:''}<button class=big onclick="fs()">Kaydet</button>${F.id?`<button class=big style="background:none;color:var(--tx);border:2px solid var(--ac)" onclick="fa()">${F.ar?'↩ Arşivden çıkar':'📦 Arşive taşı (bitirdim)'}</button><button class="big wr" onclick="fd()">Sil</button>`:''}<button class=big style="background:none;color:var(--tx);border:2px solid var(--bd)" onclick="fx()">Vazgeç</button></div>`;$('#ov').className='ov on';o0.firstElementChild.scrollTop=y0}
 let dop=0;
 function fx(){$('#ov').className='ov';$('#ov').innerHTML=''}
-function fs(){if(!F.n.trim()){tst('İlaç adını yaz');return}F.n=F.n.trim();if(!F.sd)F.sd=dstr(new Date());F.t=[...new Set(F.t.filter(Boolean))].sort();if(!F.t.length)F.t=['08:00'];
-if(F.id){const i=S.meds.findIndex(x=>x.id==F.id);S.meds[i]=F}else{F.id=Date.now();S.meds.push(F)}sv();fx();R()}
-function fd(){ask('Bu ilaç silinsin mi?',()=>{S.meds=S.meds.filter(x=>x.id!=F.id);sv();fx();R()})}
+function fs(sk){if(!F.n.trim()){tst('İlaç adını yaz');return}F.n=F.n.trim();if(!sk&&!F.nc&&(!F.id||nz(F.n)!=nz(F.on||''))){const r=nm();if(r){nq(r);return}}if(!F.sd)F.sd=dstr(new Date());F.t=[...new Set(F.t.filter(Boolean))].sort();if(!F.t.length)F.t=['08:00'];
+delete F.on;delete F.nc;if(F.id){const i=S.meds.findIndex(x=>x.id==F.id);S.meds[i]=F}else{F.id=Date.now();S.meds.push(F)}sv();fx();R()}
+function fd(){ask('Bu ilaç geçmişiyle birlikte TAMAMEN silinsin mi? (Geçmişi saklamak için “Arşive taşı” butonunu kullan.)',()=>{Object.keys(S.log).forEach(k=>{if(k.split('|')[1]==F.id)delete S.log[k]});S.meds=S.meds.filter(x=>x.id!=F.id);sv();fx();R()})}
 function tst(m){const t=$('#tt');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',4000)}
 function bp(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();a.close()},450)}catch(x){}}
 function al(m,t){tst('⏰ İlaç zamanı: '+(S.profs.length>1?((S.profs.find(p=>p.id==m.pf)||{}).n||'')+' · ':'')+m.n+' ('+t+')');bp();try{S.set.vb!==0&&navigator.vibrate&&navigator.vibrate([200,100,200])}catch(x){}if(S.set.sp)say('İlaç zamanı. '+m.n);
