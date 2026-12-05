@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Evrensel Birim Dönüştürücü — Her Şeyi Dönüştür</title>
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Dönüştürücü" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%234f46e5%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%236366f1%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M160%20192h192m0%200l-52-52m52%2052l-52%2052M352%20320H160m0%200l52-52m-52%2052l52%2052%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2236%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%234f46e5%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%236366f1%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M160%20192h192m0%200l-52-52m52%2052l-52%2052M352%20320H160m0%200l52-52m-52%2052l52%2052%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2236%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%20%22Evrensel%20Birim%20D%C3%B6n%C3%BC%C5%9Ft%C3%BCr%C3%BCc%C3%BC%22%2C%20%22short_name%22%3A%20%22D%C3%B6n%C3%BC%C5%9Ft%C3%BCr%C3%BCc%C3%BC%22%2C%20%22start_url%22%3A%20%22.%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22background_color%22%3A%20%22%23f8fafc%22%2C%20%22theme_color%22%3A%20%22%234f46e5%22%2C%20%22icons%22%3A%20%5B%7B%22src%22%3A%20%22data%3Aimage/svg%2Bxml%3Butf8%2C%253Csvg%2520xmlns%253D%2522http%253A//www.w3.org/2000/svg%2522%2520viewBox%253D%25220%25200%2520512%2520512%2522%253E%253Cdefs%253E%253ClinearGradient%2520id%253D%2522g%2522%2520x1%253D%25220%2522%2520y1%253D%25220%2522%2520x2%253D%25221%2522%2520y2%253D%25221%2522%253E%253Cstop%2520offset%253D%25220%2525%2522%2520stop-color%253D%2522%25234f46e5%2522/%253E%253Cstop%2520offset%253D%2522100%2525%2522%2520stop-color%253D%2522%25236366f1%2522/%253E%253C/linearGradient%253E%253C/defs%253E%253Crect%2520width%253D%2522512%2522%2520height%253D%2522512%2522%2520rx%253D%2522112%2522%2520fill%253D%2522url%2528%2523g%2529%2522/%253E%253Cpath%2520d%253D%2522M160%2520192h192m0%25200l-52-52m52%252052l-52%252052M352%2520320H160m0%25200l52-52m-52%252052l52%252052%2522%2520fill%253D%2522none%2522%2520stroke%253D%2522%2523ffffff%2522%2520stroke-width%253D%252236%2522%2520stroke-linecap%253D%2522round%2522%2520stroke-linejoin%253D%2522round%2522/%253E%253C/svg%253E%22%2C%20%22sizes%22%3A%20%22any%22%2C%20%22type%22%3A%20%22image/svg%2Bxml%22%2C%20%22purpose%22%3A%20%22any%20maskable%22%7D%5D%7D" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    html, body {
+      touch-action: manipulation;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    input:not(#input-value), select, textarea {
+      font-size: 16px !important;
+    }
+    .cat-btn[data-active="true"] {
+      background-color: #4f46e5;
+      color: #ffffff;
+      border-color: #4f46e5;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+    }
+    .cat-btn[data-active="false"] {
+      background-color: #ffffff;
+      color: #475569;
+      border-color: #e2e8f0;
+    }
+    .cat-btn[data-active="false"]:hover {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+          <i data-lucide="arrow-left-right" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">Evrensel Birim Dönüştürücü</h1>
+          <p class="text-xs text-slate-500">14 kategori • 95+ birim anlık hesaplama</p>
+        </div>
+      </div>
+
+      <div class="relative w-full sm:w-72">
+        <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+        <input
+          id="unit-search"
+          type="text"
+          placeholder="Birim veya kategori ara (örn. dönüm, psi)..."
+          class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-8 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
+        />
+        <button id="btn-clear-search" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" aria-label="Aramayı temizle">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Category Pills -->
+    <div class="mx-auto max-w-5xl px-4 pb-3 sm:px-6">
+      <div id="category-bar" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="mx-auto max-w-5xl space-y-6 px-4 py-5 sm:px-6 sm:py-6">
+
+    <!-- Favorites Strip -->
+    <section id="favorites-section" class="hidden">
+      <div class="mb-2 flex items-center justify-between">
+        <h2 class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
+          <i data-lucide="star" class="h-3.5 w-3.5 text-amber-500"></i>
+          <span>Favori Dönüşümler</span>
+        </h2>
+      </div>
+      <div id="favorites-list" class="flex flex-wrap gap-2"></div>
+    </section>
+
+    <!-- Main Converter Card -->
+    <section class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-6">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span id="active-cat-icon" class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600"></span>
+          <div>
+            <h2 id="active-cat-title" class="text-base font-bold text-slate-900 sm:text-lg">Uzunluk</h2>
+            <p id="active-cat-desc" class="text-xs text-slate-500">Metrik ve emperyal uzunluk birimleri</p>
+          </div>
+        </div>
+        <button
+          id="btn-toggle-fav"
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
+        >
+          <i data-lucide="star" class="h-3.5 w-3.5"></i>
+          <span>Favoriye Ekle</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 items-stretch gap-3 md:grid-cols-[1fr_auto_1fr] md:gap-4">
+        <!-- From Box -->
+        <div class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 sm:p-4">
+          <div class="mb-2 flex items-center justify-between">
+            <label for="input-value" class="text-xs font-semibold text-slate-500">Dönüştürülecek Değer</label>
+            <button id="btn-clear-input" type="button" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700">Temizle</button>
+          </div>
+          <input
+            id="input-value"
+            type="text"
+            value="1"
+            inputmode="decimal"
+            class="w-full bg-transparent text-2xl font-bold text-slate-900 focus:outline-none sm:text-3xl"
+            placeholder="0"
+          />
+          <div class="mt-3">
+            <select
+              id="from-unit"
+              class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
+            ></select>
+          </div>
+        </div>
+
+        <!-- Swap Button -->
+        <div class="flex items-center justify-center">
+          <button
+            id="btn-swap"
+            type="button"
+            title="Birimleri Değiştir"
+            aria-label="Birimleri Değiştir"
+            class="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-indigo-600 shadow-sm transition hover:border-indigo-300 hover:bg-indigo-50 active:scale-95"
+          >
+            <i data-lucide="arrow-left-right" class="h-5 w-5 md:rotate-0 rotate-90"></i>
+          </button>
+        </div>
+
+        <!-- To Box -->
+        <div class="flex flex-col justify-between rounded-2xl border border-indigo-200 bg-indigo-50/40 p-3.5 sm:p-4">
+          <div class="mb-2 flex items-center justify-between">
+            <span class="text-xs font-semibold text-indigo-700">Sonuç</span>
+            <button
+              id="btn-copy-result"
+              type="button"
+              class="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 text-[11px] font-semibold text-indigo-700 shadow-xs border border-indigo-100 hover:bg-indigo-50 transition"
+            >
+              <i data-lucide="copy" class="h-3 w-3"></i>
+              <span>Kopyala</span>
+            </button>
+          </div>
+          <div id="output-value" class="truncate text-2xl font-bold text-indigo-950 sm:text-3xl">100</div>
+          <div class="mt-3">
+            <select
+              id="to-unit"
+              class="w-full rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
+            ></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Presets & Formula -->
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3.5">
+        <p id="formula-text" class="text-xs font-medium text-slate-600"></p>
+        <div class="flex flex-wrap items-center gap-1.5" id="quick-values">
+          <span class="text-[11px] font-medium text-slate-400 mr-1">Hızlı değer:</span>
+          <button type="button" data-val="1" class="quick-val-btn rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100">1</button>
+          <button type="button" data-val="10" class="quick-val-btn rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100">10</button>
+          <button type="button" data-val="100" class="quick-val-btn rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100">100</button>
+          <button type="button" data-val="1000" class="quick-val-btn rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100">1000</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- All Units Comparison Grid -->
+    <section class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-6">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900 sm:text-base">Tüm Birimlerdeki Karşılıkları</h3>
+          <p class="text-xs text-slate-500">Kopyalamak veya hedef birim yapmak için herhangi bir karta tıklayın</p>
+        </div>
+      </div>
+      <div id="all-units-grid" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- Recent Conversions -->
+    <section id="history-section" class="hidden rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-6">
+      <div class="mb-3 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900 sm:text-base">Son Kaydedilen Dönüşümler</h3>
+        <button id="btn-clear-history" type="button" class="text-xs font-semibold text-rose-600 hover:text-rose-700">Geçmişi Temizle</button>
+      </div>
+      <div id="history-list" class="divide-y divide-slate-100"></div>
+    </section>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 opacity-0 transition-all duration-300">
+    <div class="flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg sm:text-sm">
+      <i data-lucide="check-circle" class="h-4 w-4 text-indigo-400"></i>
+      <span id="toast-text">Kopyalandı</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'evrensel_donusturucu_v1';
+
+      // Category definitions
+      // Linear categories use `factor` relative to base unit.
+      // Custom categories (`temperature`, `fuel`, `number`) use custom convert functions.
+      const CATEGORIES = [
+        {
+          id: 'length',
+          name: 'Uzunluk',
+          desc: 'Metrik, emperyal ve denizcilik uzunluk birimleri',
+          icon: 'ruler',
+          defaultFrom: 'm',
+          defaultTo: 'cm',
+          units: [
+            { id: 'mm', name: 'Milimetre', sym: 'mm', factor: 0.001 },
+            { id: 'cm', name: 'Santimetre', sym: 'cm', factor: 0.01 },
+            { id: 'm', name: 'Metre', sym: 'm', factor: 1 },
+            { id: 'km', name: 'Kilometre', sym: 'km', factor: 1000 },
+            { id: 'in', name: 'İnç', sym: 'in', factor: 0.0254 },
+            { id: 'ft', name: 'Fit (Foot)', sym: 'ft', factor: 0.3048 },
+            { id: 'yd', name: 'Yarda', sym: 'yd', factor: 0.9144 },
+            { id: 'mi', name: 'Mil', sym: 'mi', factor: 1609.344 },
+            { id: 'nmi', name: 'Deniz Mili', sym: 'nmi', factor: 1852 },
+            { id: 'um', name: 'Mikrometre', sym: 'µm', factor: 1e-6 }
+          ]
+        },
+        {
+          id: 'weight',
+          name: 'Ağırlık',
+          desc: 'Kütle, mutfak ve mücevher ağırlık birimleri',
+          icon: 'scale',
+          defaultFrom: 'kg',
+          defaultTo: 'g',
+          units: [
+            { id: 'mg', name: 'Miligram', sym: 'mg', factor: 1e-6 },
+            { id: 'g', name: 'Gram', sym: 'g', factor: 0.001 },
+            { id: 'kg', name: 'Kilogram', sym: 'kg', factor: 1 },
+            { id: 't', name: 'Ton', sym: 't', factor: 1000 },
+            { id: 'oz', name: 'Ons', sym: 'oz', factor: 0.028349523125 },
+            { id: 'lb', name: 'Pound (Libre)', sym: 'lb', factor: 0.45359237 },
+            { id: 'ct', name: 'Karat', sym: 'ct', factor: 0.0002 }
+          ]
+        },
+        {
+          id: 'temperature',
+          name: 'Sıcaklık',
+          desc: 'Santigrat, Fahrenheit ve Kelvin dönüşümleri',
+          icon: 'thermometer',
+          defaultFrom: 'c',
+          defaultTo: 'f',
+          type: 'temperature',
+          units: [
+            { id: 'c', name: 'Santigrat', sym: '°C' },
+            { id: 'f', name: 'Fahrenheit', sym: '°F' },
+            { id: 'k', name: 'Kelvin', sym: 'K' }
+          ]
+        },
+        {
+          id: 'area',
+          name: 'Alan',
+          desc: 'Arsa, tarla (dönüm/dekar) ve yüzey alanı birimleri',
+          icon: 'square',
+          defaultFrom: 'da',
+          defaultTo: 'm2',
+          units: [
+            { id: 'mm2', name: 'Milimetrekare', sym: 'mm²', factor: 1e-6 },
+            { id: 'cm2', name: 'Santimetrekare', sym: 'cm²', factor: 0.0001 },
+            { id: 'm2', name: 'Metrekare', sym: 'm²', factor: 1 },
+            { id: 'a', name: 'Ar', sym: 'a', factor: 100 },
+            { id: 'da', name: 'Dekar (Dönüm)', sym: 'da', factor: 1000 },
+            { id: 'ha', name: 'Hektar', sym: 'ha', factor: 10000 },
+            { id: 'km2', name: 'Kilometrekare', sym: 'km²', factor: 1000000 },
+            { id: 'ft2', name: 'Fitkare', sym: 'ft²', factor: 0.09290304 },
+            { id: 'ac', name: 'Akre', sym: 'ac', factor: 4046.8564224 }
+          ]
+        },
+        {
+          id: 'volume',
+          name: 'Hacim & Mutfak',
+          desc: 'Sıvı hacmi ve pratik mutfak ölçüleri',
+          icon: 'beaker',
+          defaultFrom: 'l',
+          defaultTo: 'ml',
+          units: [
+            { id: 'ml', name: 'Mililitre', sym: 'ml', factor: 0.001 },
+            { id: 'cl', name: 'Santilitre', sym: 'cl', factor: 0.01 },
+            { id: 'l', name: 'Litre', sym: 'L', factor: 1 },
+            { id: 'm3', name: 'Metreküp', sym: 'm³', factor: 1000 },
+            { id: 'tsp', name: 'Çay Kaşığı (5 ml)', sym: 'çk', factor: 0.005 },
+            { id: 'dsp', name: 'Tatlı Kaşığı (10 ml)', sym: 'tk', factor: 0.01 },
+            { id: 'tbsp', name: 'Yemek Kaşığı (15 ml)', sym: 'yk', factor: 0.015 },
+            { id: 'sb', name: 'Su Bardağı (200 ml)', sym: 'bardak', factor: 0.2 },
+            { id: 'cup', name: 'Kupa / Cup (240 ml)', sym: 'cup', factor: 0.24 },
+            { id: 'floz', name: 'Sıvı Ons (US)', sym: 'fl oz', factor: 0.0295735295625 },
+            { id: 'gal', name: 'Galon (US)', sym: 'gal', factor: 3.785411784 }
+          ]
+        },
+        {
+          id: 'speed',
+          name: 'Hız',
+          desc: 'Kara, deniz ve hava hız birimleri',
+          icon: 'gauge',
+          defaultFrom: 'kmh',
+          defaultTo: 'ms',
+          units: [
+            { id: 'ms', name: 'Metre / Saniye', sym: 'm/s', factor: 1 },
+            { id: 'kmh', name: 'Kilometre / Saat', sym: 'km/sa', factor: 1 / 3.6 },
+            { id: 'mph', name: 'Mil / Saat', sym: 'mph', factor: 0.44704 },
+            { id: 'kn', name: 'Knot (Deniz mili/sa)', sym: 'kn', factor: 1852 / 3600 },
+            { id: 'mach', name: 'Mach (Ses hızı)', sym: 'Mach', factor: 340.29 }
+          ]
+        },
+        {
+          id: 'time',
+          name: 'Zaman',
+          desc: 'Milisaniyeden yıla tüm zaman birimleri',
+          icon: 'clock',
+          defaultFrom: 'hr',
+          defaultTo: 'min',
+          units: [
+            { id: 'ms', name: 'Milisaniye', sym: 'ms', factor: 0.001 },
+            { id: 's', name: 'Saniye', sym: 'sn', factor: 1 },
+            { id: 'min', name: 'Dakika', sym: 'dk', factor: 60 },
+            { id: 'hr', name: 'Saat', sym: 'sa', factor: 3600 },
+            { id: 'day', name: 'Gün', sym: 'gün', factor: 86400 },
+            { id: 'wk', name: 'Hafta', sym: 'hafta', factor: 604800 },
+            { id: 'mo', name: 'Ay (Ortalama)', sym: 'ay', factor: 2629800 },
+            { id: 'yr', name: 'Yıl (365.25 gün)', sym: 'yıl', factor: 31557600 }
+          ]
+        },
+        {
+          id: 'data',
+          name: 'Veri Boyutu',
+          desc: 'Dijital depolama ve bellek birimleri (1024 tabanlı)',
+          icon: 'hard-drive',
+          defaultFrom: 'gb',
+          defaultTo: 'mb',
+          units: [
+            { id: 'bit', name: 'Bit', sym: 'bit', factor: 0.125 },
+            { id: 'B', name: 'Bayt', sym: 'B', factor: 1 },
+            { id: 'KB', name: 'Kilobayt', sym: 'KB', factor: 1024 },
+            { id: 'MB', name: 'Megabayt', sym: 'MB', factor: 1048576 },
+            { id: 'GB', name: 'Gigabayt', sym: 'GB', factor: 1073741824 },
+            { id: 'TB', name: 'Terabayt', sym: 'TB', factor: 1099511627776 },
+            { id: 'PB', name: 'Petabayt', sym: 'PB', factor: 1125899906842624 }
+          ]
+        },
+        {
+          id: 'pressure',
+          name: 'Basınç',
+          desc: 'Lastik basıncı (PSI), bar ve atmosfer birimleri',
+          icon: 'wind',
+          defaultFrom: 'bar',
+          defaultTo: 'psi',
+          units: [
+            { id: 'pa', name: 'Paskal', sym: 'Pa', factor: 1 },
+            { id: 'kpa', name: 'Kilopaskal', sym: 'kPa', factor: 1000 },
+            { id: 'mbar', name: 'Milibar', sym: 'mbar', factor: 100 },
+            { id: 'bar', name: 'Bar', sym: 'bar', factor: 100000 },
+            { id: 'atm', name: 'Atmosfer', sym: 'atm', factor: 101325 },
+            { id: 'psi', name: 'PSI', sym: 'psi', factor: 6894.757293168 },
+            { id: 'mmhg', name: 'mmHg (Torr)', sym: 'mmHg', factor: 133.322387415 }
+          ]
+        },
+        {
+          id: 'energy',
+          name: 'Enerji',
+          desc: 'Kalori, Joule ve elektrik enerjisi (kWh)',
+          icon: 'zap',
+          defaultFrom: 'kcal',
+          defaultTo: 'kj',
+          units: [
+            { id: 'j', name: 'Joule', sym: 'J', factor: 1 },
+            { id: 'kj', name: 'Kilojoule', sym: 'kJ', factor: 1000 },
+            { id: 'cal', name: 'Kalori', sym: 'cal', factor: 4.184 },
+            { id: 'kcal', name: 'Kilokalori (Büyük Kalori)', sym: 'kcal', factor: 4184 },
+            { id: 'wh', name: 'Watt-saat', sym: 'Wh', factor: 3600 },
+            { id: 'kwh', name: 'Kilowatt-saat', sym: 'kWh', factor: 3600000 },
+            { id: 'btu', name: 'BTU', sym: 'BTU', factor: 1055.05585262 }
+          ]
+        },
+        {
+          id: 'power',
+          name: 'Güç',
+          desc: 'Motor ve elektrik gücü birimleri',
+          icon: 'flame',
+          defaultFrom: 'hp',
+          defaultTo: 'kw',
+          units: [
+            { id: 'w', name: 'Watt', sym: 'W', factor: 1 },
+            { id: 'kw', name: 'Kilowatt', sym: 'kW', factor: 1000 },
+            { id: 'mw', name: 'Megawatt', sym: 'MW', factor: 1000000 },
+            { id: 'hp', name: 'Beygir Gücü (Mekanik HP)', sym: 'HP', factor: 745.69987158 }
+          ]
+        },
+        {
+          id: 'angle',
+          name: 'Açı',
+          desc: 'Derece, radyan ve gradyan dönüşümleri',
+          icon: 'compass',
+          defaultFrom: 'deg',
+          defaultTo: 'rad',
+          units: [
+            { id: 'deg', name: 'Derece', sym: '°', factor: 1 },
+            { id: 'rad', name: 'Radyan', sym: 'rad', factor: 180 / Math.PI },
+            { id: 'grad', name: 'Gradyan', sym: 'grad', factor: 0.9 },
+            { id: 'rev', name: 'Tam Tur', sym: 'tur', factor: 360 }
+          ]
+        },
+        {
+          id: 'fuel',
+          name: 'Yakıt Tüketimi',
+          desc: '100 km litre tüketimi ve MPG dönüşümleri',
+          icon: 'fuel',
+          defaultFrom: 'l100',
+          defaultTo: 'kml',
+          type: 'fuel',
+          units: [
+            { id: 'l100', name: 'Litre / 100 km', sym: 'L/100km' },
+            { id: 'kml', name: 'Kilometre / Litre', sym: 'km/L' },
+            { id: 'mpg_us', name: 'MPG (ABD)', sym: 'MPG (US)' },
+            { id: 'mpg_uk', name: 'MPG (İngiltere)', sym: 'MPG (UK)' }
+          ]
+        },
+        {
+          id: 'number',
+          name: 'Sayı Sistemleri',
+          desc: 'Onluk, ikilik, sekizlik ve onaltılık taban çevirici',
+          icon: 'binary',
+          defaultFrom: 'dec',
+          defaultTo: 'bin',
+          type: 'number',
+          units: [
+            { id: 'dec', name: 'Onluk (Decimal)', sym: '10' },
+            { id: 'bin', name: 'İkilik (Binary)', sym: '2' },
+            { id: 'oct', name: 'Sekizlik (Octal)', sym: '8' },
+            { id: 'hex', name: 'Onaltılık (Hex)', sym: '16' }
+          ]
+        }
+      ];
+
+      function loadSaved() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              favorites: Array.isArray(parsed.favorites) ? parsed.favorites : [
+                { catId: 'length', fromId: 'km', toId: 'mi' },
+                { catId: 'area', fromId: 'da', toId: 'm2' },
+                { catId: 'temperature', fromId: 'c', toId: 'f' }
+              ],
+              history: Array.isArray(parsed.history) ? parsed.history : []
+            };
+          }
+        } catch (e) {}
+        return {
+          favorites: [
+            { catId: 'length', fromId: 'km', toId: 'mi' },
+            { catId: 'area', fromId: 'da', toId: 'm2' },
+            { catId: 'temperature', fromId: 'c', toId: 'f' }
+          ],
+          history: []
+        };
+      }
+
+      function saveSaved() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ favorites, history }));
+        } catch (e) {}
+      }
+
+      const saved = loadSaved();
+      let favorites = saved.favorites;
+      let history = saved.history;
+      let activeCatId = 'length';
+      let fromUnitId = 'm';
+      let toUnitId = 'cm';
+      let searchTerm = '';
+      let toastTimer = null;
+
+      // DOM elements
+      const categoryBar = document.getElementById('category-bar');
+      const unitSearch = document.getElementById('unit-search');
+      const btnClearSearch = document.getElementById('btn-clear-search');
+      const activeCatIcon = document.getElementById('active-cat-icon');
+      const activeCatTitle = document.getElementById('active-cat-title');
+      const activeCatDesc = document.getElementById('active-cat-desc');
+      const inputValueEl = document.getElementById('input-value');
+      const outputValueEl = document.getElementById('output-value');
+      const fromUnitSelect = document.getElementById('from-unit');
+      const toUnitSelect = document.getElementById('to-unit');
+      const formulaTextEl = document.getElementById('formula-text');
+      const allUnitsGrid = document.getElementById('all-units-grid');
+      const favoritesSection = document.getElementById('favorites-section');
+      const favoritesList = document.getElementById('favorites-list');
+      const historySection = document.getElementById('history-section');
+      const historyList = document.getElementById('history-list');
+      const btnToggleFav = document.getElementById('btn-toggle-fav');
+      const quickValuesEl = document.getElementById('quick-values');
+      const toastEl = document.getElementById('toast');
+      const toastText = document.getElementById('toast-text');
+
+      function showToast(msg) {
+        toastText.textContent = msg;
+        toastEl.classList.remove('translate-y-4', 'opacity-0');
+        toastEl.classList.add('translate-y-0', 'opacity-100');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('translate-y-4', 'opacity-0');
+          toastEl.classList.remove('translate-y-0', 'opacity-100');
+        }, 2200);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getCategory(id) {
+        return CATEGORIES.find((c) => c.id === id) || CATEGORIES[0];
+      }
+
+      function formatNumber(num) {
+        if (num === null || num === undefined || Number.isNaN(num)) return 'Geçersiz';
+        if (!Number.isFinite(num)) return '∞';
+        if (num === 0) return '0';
+        const abs = Math.abs(num);
+        if (abs >= 1e12 || (abs > 0 && abs < 1e-7)) {
+          return num.toExponential(6).replace('.', ',');
+        }
+        const rounded = parseFloat(num.toPrecision(10));
+        return new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 8 }).format(rounded);
+      }
+
+      function convertValue(cat, rawStr, fromId, toId) {
+        if (cat.type === 'number') {
+          const bases = { dec: 10, bin: 2, oct: 8, hex: 16 };
+          const clean = String(rawStr || '').trim();
+          if (!clean) return '';
+          const validators = {
+            dec: /^-?\d+$/,
+            bin: /^-?[01]+$/,
+            oct: /^-?[0-7]+$/,
+            hex: /^-?[0-9a-fA-F]+$/
+          };
+          if (!validators[fromId].test(clean)) return 'Geçersiz';
+          const parsed = parseInt(clean, bases[fromId]);
+          if (Number.isNaN(parsed)) return 'Geçersiz';
+          const out = parsed.toString(bases[toId]);
+          return toId === 'hex' ? out.toUpperCase() : out;
+        }
+
+        const normalized = String(rawStr || '').trim().replace(',', '.');
+        if (normalized === '' || normalized === '-') return '';
+        const val = parseFloat(normalized);
+        if (Number.isNaN(val)) return 'Geçersiz';
+
+        if (cat.type === 'temperature') {
+          let celsius;
+          if (fromId === 'c') celsius = val;
+          else if (fromId === 'f') celsius = (val - 32) * (5 / 9);
+          else celsius = val - 273.15;
+
+          let res;
+          if (toId === 'c') res = celsius;
+          else if (toId === 'f') res = celsius * (9 / 5) + 32;
+          else res = celsius + 273.15;
+          return formatNumber(res);
+        }
+
+        if (cat.type === 'fuel') {
+          if (val <= 0) return '0';
+          // Convert everything to km/L first
+          let kml;
+          if (fromId === 'kml') kml = val;
+          else if (fromId === 'l100') kml = 100 / val;
+          else if (fromId === 'mpg_us') kml = val * 0.425143707;
+          else kml = val * 0.35400619; // mpg_uk
+
+          let res;
+          if (toId === 'kml') res = kml;
+          else if (toId === 'l100') res = 100 / kml;
+          else if (toId === 'mpg_us') res = kml / 0.425143707;
+          else res = kml / 0.35400619;
+          return formatNumber(res);
+        }
+
+        // Standard linear factor
+        const uFrom = cat.units.find((u) => u.id === fromId);
+        const uTo = cat.units.find((u) => u.id === toId);
+        if (!uFrom || !uTo) return '0';
+        const baseVal = val * uFrom.factor;
+        const result = baseVal / uTo.factor;
+        return formatNumber(result);
+      }
+
+      function copyText(text) {
+        if (!text || text === 'Geçersiz') return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast(`"${text}" panoya kopyalandı`),
+            () => fallbackCopy(text)
+          );
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(`"${text}" panoya kopyalandı`);
+        } catch (e) {
+          showToast('Kopyalanamadı');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function renderCategoryBar() {
+        const q = searchTerm.trim().toLowerCase();
+        const filtered = CATEGORIES.filter((c) => {
+          if (!q) return true;
+          return (
+            c.name.toLowerCase().includes(q) ||
+            c.desc.toLowerCase().includes(q) ||
+            c.units.some((u) => u.name.toLowerCase().includes(q) || u.sym.toLowerCase().includes(q))
+          );
+        });
+
+        categoryBar.innerHTML = filtered
+          .map(
+            (c) => `
+            <button
+              type="button"
+              data-cat="${escapeHtml(c.id)}"
+              data-active="${c.id === activeCatId ? 'true' : 'false'}"
+              class="cat-btn inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition"
+            >
+              <i data-lucide="${escapeHtml(c.icon)}" class="h-3.5 w-3.5"></i>
+              <span>${escapeHtml(c.name)}</span>
+            </button>
+          `
+          )
+          .join('');
+        lucide.createIcons();
+      }
+
+      function populateUnitSelects() {
+        const cat = getCategory(activeCatId);
+        const optionsHtml = cat.units
+          .map((u) => `<option value="${escapeHtml(u.id)}">${escapeHtml(u.name)} (${escapeHtml(u.sym)})</option>`)
+          .join('');
+        fromUnitSelect.innerHTML = optionsHtml;
+        toUnitSelect.innerHTML = optionsHtml;
+
+        if (!cat.units.some((u) => u.id === fromUnitId)) fromUnitId = cat.defaultFrom;
+        if (!cat.units.some((u) => u.id === toUnitId)) toUnitId = cat.defaultTo;
+
+        fromUnitSelect.value = fromUnitId;
+        toUnitSelect.value = toUnitId;
+      }
+
+      function updateFavButtonState() {
+        const isFav = favorites.some(
+          (f) => f.catId === activeCatId && f.fromId === fromUnitId && f.toId === toUnitId
+        );
+        btnToggleFav.className = isFav
+          ? 'inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700 transition hover:bg-amber-100'
+          : 'inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50';
+        btnToggleFav.innerHTML = isFav
+          ? `<i data-lucide="star" class="h-3.5 w-3.5 fill-amber-500 text-amber-500"></i><span>Favorilerde</span>`
+          : `<i data-lucide="star" class="h-3.5 w-3.5"></i><span>Favoriye Ekle</span>`;
+        lucide.createIcons();
+      }
+
+      function renderFavorites() {
+        if (favorites.length === 0) {
+          favoritesSection.classList.add('hidden');
+          return;
+        }
+        favoritesSection.classList.remove('hidden');
+        favoritesList.innerHTML = favorites
+          .map((f, idx) => {
+            const cat = getCategory(f.catId);
+            const uFrom = cat.units.find((u) => u.id === f.fromId);
+            const uTo = cat.units.find((u) => u.id === f.toId);
+            if (!uFrom || !uTo) return '';
+            const isCurrent = f.catId === activeCatId && f.fromId === fromUnitId && f.toId === toUnitId;
+            return `
+              <div class="inline-flex items-center rounded-full border text-xs font-semibold transition ${
+                isCurrent
+                  ? 'border-indigo-300 bg-indigo-50 text-indigo-800'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+              }">
+                <button type="button" data-fav-idx="${idx}" class="fav-jump-btn px-3 py-1.5">
+                  ${escapeHtml(uFrom.sym)} → ${escapeHtml(uTo.sym)}
+                  <span class="ml-1 text-[10px] font-normal text-slate-400">(${escapeHtml(cat.name)})</span>
+                </button>
+                <button type="button" data-fav-del="${idx}" class="fav-del-btn mr-1.5 rounded-full p-1 text-slate-400 hover:text-rose-600" aria-label="Favoriden kaldır">
+                  <i data-lucide="x" class="h-3 w-3"></i>
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+        lucide.createIcons();
+      }
+
+      function renderHistory() {
+        if (history.length === 0) {
+          historySection.classList.add('hidden');
+          return;
+        }
+        historySection.classList.remove('hidden');
+        historyList.innerHTML = history
+          .slice(0, 8)
+          .map(
+            (h) => `
+            <div class="flex items-center justify-between py-2 text-xs sm:text-sm">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">${escapeHtml(h.catName)}</span>
+                <span class="truncate font-semibold text-slate-900">${escapeHtml(h.input)} ${escapeHtml(h.fromSym)} = ${escapeHtml(h.output)} ${escapeHtml(h.toSym)}</span>
+              </div>
+              <button type="button" data-copy="${escapeHtml(h.output)}" class="hist-copy-btn shrink-0 text-xs font-semibold text-indigo-600 hover:text-indigo-700">Kopyala</button>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      function updateConversion() {
+        const cat = getCategory(activeCatId);
+        const raw = inputValueEl.value;
+        const result = convertValue(cat, raw, fromUnitId, toUnitId);
+        outputValueEl.textContent = result === '' ? '—' : result;
+
+        // Formula / 1-unit reference
+        const uFrom = cat.units.find((u) => u.id === fromUnitId);
+        const uTo = cat.units.find((u) => u.id === toUnitId);
+        if (uFrom && uTo) {
+          if (cat.type === 'number') {
+            formulaTextEl.textContent = `Taban dönüşümü: ${uFrom.name} → ${uTo.name}`;
+          } else {
+            const unitRef = convertValue(cat, '1', fromUnitId, toUnitId);
+            formulaTextEl.textContent = `1 ${uFrom.sym} = ${unitRef} ${uTo.sym}`;
+          }
+        }
+
+        // Render all units grid
+        allUnitsGrid.innerHTML = cat.units
+          .map((u) => {
+            const converted = convertValue(cat, raw, fromUnitId, u.id);
+            const isSelected = u.id === toUnitId;
+            return `
+              <button
+                type="button"
+                data-unit-id="${escapeHtml(u.id)}"
+                data-converted="${escapeHtml(converted)}"
+                class="all-unit-card flex items-center justify-between gap-2 rounded-xl border p-3 text-left transition ${
+                  isSelected
+                    ? 'border-indigo-300 bg-indigo-50/60 ring-1 ring-indigo-200'
+                    : 'border-slate-200 bg-slate-50/50 hover:border-indigo-200 hover:bg-white'
+                }"
+              >
+                <div class="min-w-0">
+                  <p class="truncate text-xs font-semibold text-slate-800">${escapeHtml(u.name)}</p>
+                  <p class="text-[11px] text-slate-400">${escapeHtml(u.sym)}</p>
+                </div>
+                <span class="shrink-0 text-sm font-bold ${isSelected ? 'text-indigo-700' : 'text-slate-900'}">
+                  ${converted === '' ? '—' : escapeHtml(converted)}
+                </span>
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      function selectCategory(catId, customFrom = null, customTo = null) {
+        activeCatId = catId;
+        const cat = getCategory(catId);
+        fromUnitId = customFrom || cat.defaultFrom;
+        toUnitId = customTo || cat.defaultTo;
+
+        activeCatTitle.textContent = cat.name;
+        activeCatDesc.textContent = cat.desc;
+        activeCatIcon.innerHTML = `<i data-lucide="${escapeHtml(cat.icon)}" class="h-4 w-4"></i>`;
+
+        // Input mode adjustment for number systems
+        if (cat.type === 'number') {
+          inputValueEl.inputMode = 'text';
+          if (inputValueEl.value.includes(',') || inputValueEl.value.includes('.')) {
+            inputValueEl.value = '255';
+          }
+        } else {
+          inputValueEl.inputMode = 'decimal';
+        }
+
+        renderCategoryBar();
+        populateUnitSelects();
+        updateFavButtonState();
+        updateConversion();
+        lucide.createIcons();
+      }
+
+      function recordHistory() {
+        const cat = getCategory(activeCatId);
+        const raw = inputValueEl.value.trim();
+        const out = outputValueEl.textContent;
+        if (!raw || !out || out === '—' || out === 'Geçersiz') return;
+        const uFrom = cat.units.find((u) => u.id === fromUnitId);
+        const uTo = cat.units.find((u) => u.id === toUnitId);
+        if (!uFrom || !uTo) return;
+        const entry = {
+          catName: cat.name,
+          input: raw,
+          fromSym: uFrom.sym,
+          output: out,
+          toSym: uTo.sym
+        };
+        if (
+          history.length > 0 &&
+          history[0].input === entry.input &&
+          history[0].fromSym === entry.fromSym &&
+          history[0].toSym === entry.toSym
+        ) {
+          return;
+        }
+        history.unshift(entry);
+        history = history.slice(0, 12);
+        saveSaved();
+        renderHistory();
+      }
+
+      // Event Listeners
+      categoryBar.addEventListener('click', (e) => {
+        const btn = e.target.closest('.cat-btn');
+        if (!btn) return;
+        selectCategory(btn.dataset.cat);
+      });
+
+      unitSearch.addEventListener('input', () => {
+        searchTerm = unitSearch.value;
+        btnClearSearch.classList.toggle('hidden', !searchTerm);
+        renderCategoryBar();
+        const q = searchTerm.trim().toLowerCase();
+        if (q) {
+          const matchCat = CATEGORIES.find(
+            (c) =>
+              c.name.toLowerCase().includes(q) ||
+              c.units.some((u) => u.name.toLowerCase().includes(q) || u.sym.toLowerCase().includes(q))
+          );
+          if (matchCat && matchCat.id !== activeCatId) {
+            const matchUnit = matchCat.units.find(
+              (u) => u.name.toLowerCase().includes(q) || u.sym.toLowerCase().includes(q)
+            );
+            selectCategory(matchCat.id, matchCat.defaultFrom, matchUnit ? matchUnit.id : matchCat.defaultTo);
+          }
+        }
+      });
+
+      btnClearSearch.addEventListener('click', () => {
+        searchTerm = '';
+        unitSearch.value = '';
+        btnClearSearch.classList.add('hidden');
+        renderCategoryBar();
+      });
+
+      inputValueEl.addEventListener('input', updateConversion);
+      inputValueEl.addEventListener('change', recordHistory);
+
+      fromUnitSelect.addEventListener('change', () => {
+        fromUnitId = fromUnitSelect.value;
+        updateFavButtonState();
+        updateConversion();
+      });
+
+      toUnitSelect.addEventListener('change', () => {
+        toUnitId = toUnitSelect.value;
+        updateFavButtonState();
+        updateConversion();
+      });
+
+      document.getElementById('btn-swap').addEventListener('click', () => {
+        const tmp = fromUnitId;
+        fromUnitId = toUnitId;
+        toUnitId = tmp;
+        fromUnitSelect.value = fromUnitId;
+        toUnitSelect.value = toUnitId;
+        updateFavButtonState();
+        updateConversion();
+      });
+
+      document.getElementById('btn-clear-input').addEventListener('click', () => {
+        inputValueEl.value = '';
+        inputValueEl.focus();
+        updateConversion();
+      });
+
+      document.getElementById('btn-copy-result').addEventListener('click', () => {
+        copyText(outputValueEl.textContent);
+        recordHistory();
+      });
+
+      quickValuesEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('.quick-val-btn');
+        if (!btn) return;
+        inputValueEl.value = btn.dataset.val;
+        updateConversion();
+        recordHistory();
+      });
+
+      allUnitsGrid.addEventListener('click', (e) => {
+        const card = e.target.closest('.all-unit-card');
+        if (!card) return;
+        toUnitId = card.dataset.unitId;
+        toUnitSelect.value = toUnitId;
+        updateFavButtonState();
+        updateConversion();
+        copyText(card.dataset.converted);
+      });
+
+      btnToggleFav.addEventListener('click', () => {
+        const idx = favorites.findIndex(
+          (f) => f.catId === activeCatId && f.fromId === fromUnitId && f.toId === toUnitId
+        );
+        if (idx !== -1) {
+          favorites.splice(idx, 1);
+          showToast('Favorilerden çıkarıldı');
+        } else {
+          favorites.unshift({ catId: activeCatId, fromId: fromUnitId, toId: toUnitId });
+          favorites = favorites.slice(0, 10);
+          showToast('Favorilere eklendi');
+        }
+        saveSaved();
+        updateFavButtonState();
+        renderFavorites();
+      });
+
+      favoritesList.addEventListener('click', (e) => {
+        const jumpBtn = e.target.closest('.fav-jump-btn');
+        if (jumpBtn) {
+          const fav = favorites[parseInt(jumpBtn.dataset.favIdx, 10)];
+          if (fav) selectCategory(fav.catId, fav.fromId, fav.toId);
+          return;
+        }
+        const delBtn = e.target.closest('.fav-del-btn');
+        if (delBtn) {
+          favorites.splice(parseInt(delBtn.dataset.favDel, 10), 1);
+          saveSaved();
+          updateFavButtonState();
+          renderFavorites();
+        }
+      });
+
+      historyList.addEventListener('click', (e) => {
+        const btn = e.target.closest('.hist-copy-btn');
+        if (btn) copyText(btn.dataset.copy);
+      });
+
+      document.getElementById('btn-clear-history').addEventListener('click', () => {
+        history = [];
+        saveSaved();
+        renderHistory();
+        showToast('Geçmiş temizlendi');
+      });
+
+      // Initialize
+      selectCategory('length', 'm', 'cm');
+      renderFavorites();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
