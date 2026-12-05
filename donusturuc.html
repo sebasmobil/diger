@@ -15,6 +15,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
     html, body {
@@ -27,6 +30,90 @@
     }
     input:not(#input-value), select, textarea {
       font-size: 16px !important;
+    }
+    html.dark body {
+      background-color: #0f172a;
+      color: #f1f5f9;
+    }
+    html.dark header {
+      background-color: rgba(15, 23, 42, 0.92);
+      border-color: rgba(51, 65, 85, 0.8);
+    }
+    html.dark .bg-white {
+      background-color: #1e293b !important;
+    }
+    html.dark .bg-slate-50,
+    html.dark .bg-slate-50\/70,
+    html.dark .bg-slate-50\/50 {
+      background-color: #0f172a !important;
+    }
+    html.dark .bg-slate-100 {
+      background-color: #334155 !important;
+    }
+    html.dark .border-slate-200,
+    html.dark .border-slate-200\/80,
+    html.dark .border-slate-100,
+    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #334155 !important;
+    }
+    html.dark .text-slate-900 {
+      color: #f8fafc !important;
+    }
+    html.dark .text-slate-800 {
+      color: #e2e8f0 !important;
+    }
+    html.dark .text-slate-700 {
+      color: #cbd5e1 !important;
+    }
+    html.dark .text-slate-600 {
+      color: #94a3b8 !important;
+    }
+    html.dark .text-slate-500,
+    html.dark .text-slate-400 {
+      color: #94a3b8 !important;
+    }
+    html.dark .cat-btn[data-active="false"] {
+      background-color: #1e293b;
+      color: #cbd5e1;
+      border-color: #334155;
+    }
+    html.dark .cat-btn[data-active="false"]:hover {
+      background-color: #334155;
+      color: #ffffff;
+    }
+    html.dark .bg-indigo-50\/40 {
+      background-color: rgba(49, 46, 129, 0.25) !important;
+    }
+    html.dark .bg-indigo-50\/60 {
+      background-color: rgba(49, 46, 129, 0.35) !important;
+    }
+    html.dark .bg-indigo-50 {
+      background-color: rgba(79, 70, 229, 0.2) !important;
+    }
+    html.dark .border-indigo-200,
+    html.dark .border-indigo-300 {
+      border-color: rgba(99, 102, 241, 0.45) !important;
+    }
+    html.dark .text-indigo-950 {
+      color: #e0e7ff !important;
+    }
+    html.dark .text-indigo-700,
+    html.dark .text-indigo-800,
+    html.dark .text-indigo-600 {
+      color: #a5b4fc !important;
+    }
+    html.dark .bg-amber-50 {
+      background-color: rgba(180, 83, 9, 0.2) !important;
+    }
+    html.dark .border-amber-200 {
+      border-color: rgba(245, 158, 11, 0.4) !important;
+    }
+    html.dark .text-amber-700 {
+      color: #fcd34d !important;
+    }
+    .theme-btn[data-active="true"] {
+      background-color: #4f46e5;
+      color: #ffffff;
     }
     .cat-btn[data-active="true"] {
       background-color: #4f46e5;
@@ -71,7 +158,23 @@
         </div>
       </div>
 
-      <div class="relative w-full sm:w-72">
+      <div class="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+        <div id="theme-switcher" class="inline-flex shrink-0 items-center rounded-xl border border-slate-200 bg-slate-100 p-0.5" role="group" aria-label="Tema Seçimi">
+          <button type="button" data-theme="system" class="theme-btn inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition" title="Sistem Teması">
+            <i data-lucide="monitor" class="h-3.5 w-3.5"></i>
+            <span class="hidden sm:inline">Sistem</span>
+          </button>
+          <button type="button" data-theme="light" class="theme-btn inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition" title="Aydınlık Tema">
+            <i data-lucide="sun" class="h-3.5 w-3.5"></i>
+            <span class="hidden sm:inline">Aydınlık</span>
+          </button>
+          <button type="button" data-theme="dark" class="theme-btn inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition" title="Karanlık Tema">
+            <i data-lucide="moon" class="h-3.5 w-3.5"></i>
+            <span class="hidden sm:inline">Karanlık</span>
+          </button>
+        </div>
+
+        <div class="relative flex-1 sm:w-64">
         <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
         <input
           id="unit-search"
@@ -82,6 +185,7 @@
         <button id="btn-clear-search" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" aria-label="Aramayı temizle">
           <i data-lucide="x" class="h-4 w-4"></i>
         </button>
+      </div>
       </div>
     </div>
 
@@ -231,6 +335,7 @@
       'use strict';
 
       const STORAGE_KEY = 'evrensel_donusturucu_v1';
+      const THEME_KEY = 'evrensel_donusturucu_theme_v1';
 
       // Category definitions
       // Linear categories use `factor` relative to base unit.
@@ -1006,7 +1111,56 @@
         showToast('Geçmiş temizlendi');
       });
 
+      // Theme Management (System / Light / Dark)
+      const themeBtns = document.querySelectorAll('.theme-btn');
+      const systemDarkMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+      let currentThemeMode = 'system';
+      try {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme === 'light' || savedTheme === 'dark' || savedTheme === 'system') {
+          currentThemeMode = savedTheme;
+        }
+      } catch (e) {}
+
+      function applyTheme(mode) {
+        currentThemeMode = mode;
+        try {
+          localStorage.setItem(THEME_KEY, mode);
+        } catch (e) {}
+
+        const isDark =
+          mode === 'dark' ||
+          (mode === 'system' && systemDarkMedia && systemDarkMedia.matches);
+
+        document.documentElement.classList.toggle('dark', isDark);
+
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) {
+          themeMeta.setAttribute('content', isDark ? '#0f172a' : '#4f46e5');
+        }
+
+        themeBtns.forEach((btn) => {
+          btn.setAttribute('data-active', btn.dataset.theme === mode ? 'true' : 'false');
+        });
+      }
+
+      themeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => applyTheme(btn.dataset.theme));
+      });
+
+      if (systemDarkMedia) {
+        const onSystemChange = () => {
+          if (currentThemeMode === 'system') applyTheme('system');
+        };
+        if (systemDarkMedia.addEventListener) {
+          systemDarkMedia.addEventListener('change', onSystemChange);
+        } else if (systemDarkMedia.addListener) {
+          systemDarkMedia.addListener(onSystemChange);
+        }
+      }
+
       // Initialize
+      applyTheme(currentThemeMode);
       selectCategory('length', 'm', 'cm');
       renderFavorites();
       renderHistory();
