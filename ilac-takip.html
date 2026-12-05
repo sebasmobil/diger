@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e7c86">
+<title>İlaç Takip</title>
+<!-- sebasmobil · AGPL v3.0 -->
+<style>
+:root{--bg:#eef4f4;--cd:#fff;--tx:#14262b;--mu:#566a70;--ac:#0e7c86;--on:#fff;--ok:#1b8a4b;--wr:#cf3b3b;--bd:#d3e0e1}
+[data-th=dark]{--bg:#0d1517;--cd:#162124;--tx:#eaf3f4;--mu:#98b0b4;--ac:#3cc3cf;--on:#06191b;--ok:#4cc27d;--wr:#ff7b7b;--bd:#27383c}
+[data-th=hc]{--bg:#000;--cd:#000;--tx:#fff;--mu:#ffeb3b;--ac:#ffeb3b;--on:#000;--ok:#00ff6a;--wr:#ff6b6b;--bd:#fff}
+[data-th=cb]{--bg:#faf8f4;--cd:#fff;--tx:#1b2430;--mu:#5d6b7c;--ac:#0072b2;--on:#fff;--ok:#0072b2;--wr:#d55e00;--bd:#ddd6c8}
+*{box-sizing:border-box;margin:0}
+html{font-size:20px}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:5.5rem;line-height:1.35}
+header{padding:.6rem 1rem .3rem}
+.vbar{background:var(--cd);border-bottom:1px solid var(--bd);text-align:center;color:var(--mu);font-size:.62rem;padding:calc(env(safe-area-inset-top,0px) + .35rem) .5rem .35rem}
+h1{font-size:1.35rem}h2{font-size:1.15rem;margin-bottom:.6rem}
+main{padding:.4rem 1rem 1rem;max-width:640px;margin:auto}
+.mu{color:var(--mu);font-size:.8rem}
+.card{background:var(--cd);border:2px solid var(--bd);border-radius:1rem;padding:.9rem;margin-bottom:.8rem}
+.card.ok{border-color:var(--ok)}.card.late{border-color:var(--wr)}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;margin-bottom:.3rem}
+.tm{font-size:1.25rem;font-weight:700;color:var(--pc,var(--ac))}
+.big{display:block;width:100%;min-height:3.3rem;margin-top:.6rem;border:0;border-radius:.9rem;background:var(--ac);color:var(--on);font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer}
+.big.wr{background:var(--wr);color:#fff}
+.sm{min-height:2.6rem;padding:0 .9rem;border:2px solid var(--bd);border-radius:.7rem;background:none;color:var(--tx);font:inherit;font-size:.8rem;cursor:pointer}
+.lk{background:none;border:0;color:var(--ac);font:inherit;font-size:.8rem;text-decoration:underline;cursor:pointer;margin-left:.4rem}
+.row2{display:flex;gap:.5rem;margin-top:.5rem;align-items:center;flex-wrap:wrap}
+.st{color:var(--ok);font-weight:600;margin-top:.3rem}
+.prog{font-weight:600;margin-bottom:.7rem}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--cd);border-top:2px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;min-height:3.6rem;border:0;background:none;color:var(--mu);font:inherit;font-size:.8rem;cursor:pointer}
+nav button.on{color:var(--ac);font-weight:700}
+nav span{display:block;font-size:1.3rem}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.ov.on{display:flex}
+.sh{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:1.2rem 1.2rem 0 0;padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom,0px))}
+label{display:block;font-weight:600;margin:.8rem 0 .3rem}
+input,textarea{width:100%;min-height:3rem;padding:.5rem .7rem;border:2px solid var(--bd);border-radius:.7rem;background:var(--cd);color:var(--tx);font:inherit}
+input[type=range]{padding:0;min-height:2rem}
+.tg{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
+.ch{display:flex;flex-direction:column;align-items:center;gap:.1rem;min-height:3.6rem;border:2px solid var(--bd);border-radius:.8rem;background:var(--cd);color:var(--tx);font-size:1.4rem;cursor:pointer}
+.ch small{font-size:.55rem}.ch.on{border-color:var(--ac);background:var(--ac);color:var(--on)}
+.cw{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.5rem}
+.c1{min-height:2.6rem;padding:0 .8rem;border:2px solid var(--ac);border-radius:2rem;background:none;color:var(--ac);font:inherit;font-size:.8rem;cursor:pointer}
+.tr{display:flex;gap:.4rem;margin-bottom:.4rem}
+details{margin:.8rem 0}summary{cursor:pointer;color:var(--ac);font-weight:600;min-height:2.4rem}
+.bt{display:flex;gap:.4rem;flex-wrap:wrap}.bt .sm.on{border-color:var(--ac);background:var(--ac);color:var(--on)}
+#tt{position:fixed;top:calc(env(safe-area-inset-top,0px) + .5rem);left:.5rem;right:.5rem;z-index:20;background:var(--ac);color:var(--on);padding:.9rem;border-radius:.9rem;font-weight:700;display:none;cursor:pointer}
+.em{text-align:center;padding:2rem 1rem;color:var(--mu)}
+.hi{display:flex;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid var(--bd)}
+#pf:not(:empty){position:sticky;top:0;z-index:5;background:var(--cd);border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:.3rem 1rem;display:flex;gap:.4rem;align-items:center;overflow-x:auto;margin-top:.2rem}
+#pf .mu{white-space:nowrap;font-size:.7rem}
+.av{display:flex;align-items:center;gap:.3rem;min-height:2.2rem;padding:.12rem .7rem .12rem .15rem;border:2px solid var(--c);border-radius:2rem;background:none;color:var(--tx);font:inherit;font-size:.72rem;white-space:nowrap;cursor:pointer}
+.av i{width:1.65rem;height:1.65rem;font-size:.75rem;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700}
+.av.on{background:var(--c);color:#fff}.av.on i{background:#fff;color:var(--c)}
+.c1.on{background:var(--ac);color:var(--on)}
+.sg{display:flex;border:2px solid var(--ac);border-radius:.8rem;overflow:hidden;margin-bottom:.7rem}
+.sg button{flex:1;min-height:2.8rem;border:0;background:none;color:var(--ac);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
+.sg button.on{background:var(--ac);color:var(--on)}
+.ab{display:flex;gap:.5rem;margin-bottom:.7rem}
+.ab button{flex:1;display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.7rem;border:2px solid var(--ac);border-radius:.8rem;background:color-mix(in srgb,var(--ac) 14%,var(--cd));color:var(--tx);font:inherit;font-size:.72rem;font-weight:700;cursor:pointer}
+.ab b{font-size:1.15rem;line-height:1}
+input[type=date],input[type=time],input[type=datetime-local]{display:block;width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;text-align:left}
+input::-webkit-date-and-time-value{text-align:left}
+.tr input{min-width:0}
+.sh{overflow-x:hidden}
+details label{font-size:.8rem;margin:.6rem 0 .2rem}
+.sh.fm{padding-top:0}
+.shh{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;background:var(--bg);margin:0 -1rem .4rem;padding:.8rem 1rem .5rem}
+.shh h2{margin:0}
+.xb{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;border:2px solid var(--bd);background:var(--cd);color:var(--tx);font-size:1.1rem;line-height:1;cursor:pointer}
+</style></head><body>
+<div id="tt" onclick="this.style.display='none'"></div>
+<div class="vbar" id="vb"></div>
+<header><h1>İlaç Takip</h1><div class="mu" id="dt"></div></header>
+<div id="pf"></div>
+<main id="mn"></main>
+<nav id="nv"></nav>
+<div class="ov" id="ov"></div><div class="ov" id="md"></div>
+<script>
+const VER='1.0.0';
+const $=s=>document.querySelector(s),K='sebasmobil-ilac-v1';
+const TY={oral:['💊','Ağızdan','İçtim'],cilt:['🧴','Cilde sürülen','Sürdüm'],damla:['💧','Damla','Damlattım'],igne:['💉','İğne','Yaptım'],sprey:['🌬️','Sprey','Kullandım'],flaster:['🩹','Flaster','Yapıştırdım'],fitil:['🕯️','Fitil','Kullandım']};
+const TP=[['Günde 1 kez',['08:00']],['Sabah-akşam',['08:00','20:00']],['Günde 3 kez',['08:00','14:00','20:00']],['Gece',['22:00']]];
+const TH=[['light','Açık'],['dark','Koyu'],['hc','Yüksek kontrast'],['cb','Renk körü uyumlu']];
+const FS=[['Küçük',16],['Normal',20],['Büyük',24],['Çok büyük',30]];
+let S={meds:[],log:{},set:{fs:20,th:'light',nt:0,fi:0}},tab='bugun',fired={},F={};
+try{const x=JSON.parse(localStorage.getItem(K));if(x&&x.meds)S=Object.assign(S,x)}catch(x){}
+function mg(){S.ms=S.ms||[];S.jn=S.jn||[];S.dr=S.dr||{};if(!S.profs||!S.profs.length)S.profs=[{id:1,n:'Ben',c:'#0e7c86'}];if(!S.profs.find(p=>p.id==S.set.pf))S.set.pf=S.profs[0].id;S.meds.forEach(m=>{if(!m.pf)m.pf=S.profs[0].id;if(!m.sd)m.sd=dstr(new Date(m.id));if(m.du==null)m.du=0})}
+const sv=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}};
+const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const hm=d=>p2(d.getHours())+':'+p2(d.getMinutes());
+function ap(){document.documentElement.style.fontSize=S.set.fs+'px';document.documentElement.dataset.th=S.set.th}
+function doses(a){const d=dstr(new Date()),r=[];S.meds.filter(m=>(a||m.pf==S.set.pf)&&!m.pz&&!m.prn&&st(m)=='on').forEach(m=>m.t.forEach(t=>r.push({m,t,k:d+'|'+m.id+'|'+t})));return r.sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0)}
+function ask(msg,ok){const o=$('#md');o.innerHTML=`<div class=sh><h2>${msg}</h2><button class=big id=y>Evet</button><button class="big" style="background:none;color:var(--tx);border:2px solid var(--bd)" id=n>Vazgeç</button></div>`;o.className='ov on';$('#n').onclick=()=>o.className='ov';$('#y').onclick=()=>{o.className='ov';ok()}}
+function take(k){const id=k.split('|')[1],m=S.meds.find(x=>x.id==id),now=Date.now();
+const dup=Object.entries(S.log).some(([kk,v])=>v.ts&&kk.split('|')[1]==id&&now-v.ts<36e5);
+const go=()=>{vb();S.log[k]={ts:Date.now()};if(m.sk!=null&&m.sk>0)m.sk--;sv();R()};
+dup?ask('Bu ilacı az önce zaten aldın. Yine de kaydedelim mi?',go):go()}
+function undo(k){const m=S.meds.find(x=>x.id==k.split('|')[1]);delete S.log[k];if(m&&m.sk!=null)m.sk++;sv();R()}
+function snz(k,min){S.log[k]={snz:Date.now()+min*6e4};sv();R()}
+function ag(t){const m=Math.round((Date.now()-t)/6e4);return m<60?m+' dk önce':m<1440?Math.floor(m/60)+' saat önce':Math.floor(m/1440)+' gün önce'}
+function lk(id){let b=null;for(const k in S.log){const v=S.log[k];if(v.ts&&k.split('|')[1]==id&&(!b||v.ts>S.log[b].ts))b=k}return b}
+function pn(id){const m=S.meds.find(x=>x.id==id),k=lk(id),go=()=>{vb();S.log[dstr(new Date())+'|'+id+'|p'+Date.now()]={ts:Date.now()};if(m.sk!=null&&m.sk>0)m.sk--;sv();R()};k&&Date.now()-S.log[k].ts<36e5?ask('Bu ilacı az önce zaten aldın. Yine de kaydedelim mi?',go):go()}
+function xw(m){if(!m.ex)return null;const d=Math.ceil((new Date(m.ex+'T00:00:00')-new Date())/864e5);return d<0?['⚠ Son kullanma tarihi geçti',1]:d<=30?['⚠ SKT: '+d+' gün kaldı',1]:['SKT: '+new Date(m.ex+'T00:00:00').toLocaleDateString('tr-TR'),0]}
+function pc(){return S.profs.length>1?`<span class=mu>Kişi:</span>${S.profs.map(p=>`<button class="av ${p.id==S.set.pf?'on':''}" style="--c:${p.c}" onclick="S.set.pf=${p.id};sv();R()"><i>${e((p.n.trim()[0]||'?').toUpperCase())}</i>${e(p.n)}</button>`).join('')}`:''}
+const PC=['#0e7c86','#d55e00','#7b4fd6','#c2185b','#2e7d32','#b58900'];
+function vProf(){return `<div class=card><h2>Kişiler</h2>${S.profs.map(p=>`<div class=tr><input type=color value="${p.c}" onchange="prC(${p.id},this.value)" style="width:3.4rem;padding:.2rem"><input value="${e(p.n)}" oninput="prN(${p.id},this.value)">${S.profs.length>1?`<button class=sm onclick="prD(${p.id})">✕</button>`:''}</div>`).join('')}<button class=sm onclick="prA()">+ Kişi ekle</button></div>`}
+function prA(){const id=Date.now();S.profs.push({id,n:'Yeni kişi',c:PC[S.profs.length%PC.length]});S.set.pf=id;sv();R()}
+function prN(id,v){S.profs.find(p=>p.id==id).n=v;sv()}
+function prC(id,v){S.profs.find(p=>p.id==id).c=v;sv();R()}
+function prD(id){ask('Bu kişi ve ilaçları silinsin mi?',()=>{S.meds=S.meds.filter(m=>m.pf!=id);S.profs=S.profs.filter(p=>p.id!=id);if(S.set.pf==id)S.set.pf=S.profs[0].id;sv();R()})}
+function vBugun(){const D=doses(),now=hm(new Date()),P=S.meds.filter(m=>m.pf==S.set.pf&&m.prn&&!m.pz&&st(m)=='on');let n=0;
+if(!D.length&&!P.length)return `<div class=em><div style="font-size:3rem">💊</div><p>Henüz ilaç eklemedin.</p><button class=big onclick="fo()">İlaç ekle</button></div>`;
+const h=D.map(({m,t,k})=>{const l=S.log[k]||{},ty=TY[m.ty]||TY.oral;let b,c='';
+if(l.ts){n++;c='ok';b=`<div class=st>✓ ${hm(new Date(l.ts))} saatinde alındı<button class=lk onclick="undo('${k}')">Geri al</button></div>`}
+else{if(t<now)c='late';b=`<button class=big onclick="take('${k}')">${ty[0]} ${ty[2]}</button><div class=row2>${l.snz?`<span class=mu>⏰ ${hm(new Date(l.snz))} saatinde hatırlatılacak</span>`:`<button class=sm onclick="snz('${k}',10)">10 dk ertele</button><button class=sm onclick="snz('${k}',30)">30 dk ertele</button>`}</div>`}
+return `<div class="card ${c}"><div class=hd><b>${ty[0]} ${e(m.n)}</b><span class=tm>${t}</span></div>${m.du?`<div class=mu>Gün ${dn(m)} / ${m.du}${dn(m)==m.du?' · son gün ⚠':''}</div>`:''}${m.nt?`<div class=mu>${e(m.nt)}</div>`:''}${b}</div>`}).join('');
+const px=P.map(m=>{const ty=TY[m.ty]||TY.oral,k=lk(m.id),l=k?S.log[k].ts:0;return `<div class=card><div class=hd><b>${ty[0]} ${e(m.n)}</b></div>${m.nt?`<div class=mu>${e(m.nt)}</div>`:''}<div class=mu>${l?'Son doz: '+hm(new Date(l))+' ('+ag(l)+')':'Henüz kullanılmadı'}</div><button class=big onclick="pn(${m.id})">${ty[0]} ${ty[2]}</button>${l?`<button class=lk style="margin:.4rem 0 0" onclick="undo('${k}')">Son kaydı geri al</button>`:''}</div>`}).join('');
+return ban()+ab()+(D.length?`<div class=prog>${n===D.length?'🎉 Bugünkü ilaçlar tamam!':n+' / '+D.length+' tamamlandı'}</div>`+h:'')+(P.length?`<h2 style="margin-top:.4rem">Gerektiğinde</h2>`+px:'')}
+function vIlac(){const l=S.meds.filter(m=>m.pf==S.set.pf).map(m=>{const ty=TY[m.ty]||TY.oral,low=m.sk!=null&&m.sk<=(m.prn?3:m.t.length*3),x=xw(m);
+return `<div class=card onclick="fo(${m.id})" style="cursor:pointer${m.pz||st(m)!='on'?';opacity:.6':''}"><div class=hd><b>${ty[0]} ${e(m.n)}</b><span class=mu>${ty[1]}</span></div><div class=mu>${m.pz?'⏸ Ara verildi':m.prn?'Gerektiğinde':m.t.join(' · ')}</div><div class=mu style="${ki(m)[1]?'color:var(--wr);font-weight:700':''}">${ki(m)[0]}</div>${m.sk!=null?`<div class=mu style="${low?'color:var(--wr);font-weight:700':''}">${low?'⚠ Az kaldı: ':'Kalan: '}${m.sk} adet</div>`:''}${x?`<div class=mu style="${x[1]?'color:var(--wr);font-weight:700':''}">${x[0]}</div>`:''}${m.sn?`<div class=mu>📦 ${e(m.sn)}</div>`:''}</div>`}).join('');
+return (l||'<div class=em>Henüz ilaç yok.</div>')+`<button class=big onclick="fo()">+ İlaç ekle</button>`}
+let ht='ol',mt='bp',jm='🙂',jv='';
+const MT={bp:['🩺','Tansiyon','mmHg'],sg:['🩸','Şeker','mg/dL'],kg:['⚖️','Kilo','kg'],tm:['🌡️','Ateş','°C']};
+const EM=['😀','🙂','😐','😟','😣'];
+const dtf=ts=>{const d=new Date(ts);return d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})+' '+hm(d)};
+function vb(){try{S.set.vb!==0&&navigator.vibrate&&navigator.vibrate(40)}catch(x){}}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';speechSynthesis.speak(u)}catch(x){}}
+function sy(){const r=doses().filter(x=>!(S.log[x.k]||{}).ts);say(r.length?'Bugün alınacak '+r.length+' ilaç var. '+r.map(x=>x.t+' '+x.m.n).join('. '):'Bugünkü ilaçların hepsi tamam.')}
+function cp(t){if(navigator.share){navigator.share({text:t}).catch(()=>{})}else{try{navigator.clipboard.writeText(t).then(()=>tst('Kopyalandı'))}catch(x){tst('Kopyalanamadı')}}}
+function shr(){const D=doses(),p=S.profs.find(x=>x.id==S.set.pf),n=D.filter(x=>(S.log[x.k]||{}).ts).length;cp((p?p.n+' · ':'')+new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long'})+'\n'+n+'/'+D.length+' ilaç alındı\n'+D.map(x=>((S.log[x.k]||{}).ts?'✓ ':'✗ ')+x.t+' '+x.m.n).join('\n'))}
+const fd2=d=>new Date(d+'T00:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long'});
+function dn(m){return Math.round((new Date(dstr(new Date())+'T00:00:00')-new Date(m.sd+'T00:00:00'))/864e5)+1}
+function st(m){const n=dn(m);return n<1?'wait':m.du>0&&n>m.du?'done':'on'}
+function ki(m){const n=dn(m),b=fd2(m.sd);
+if(n<1)return ['Başlangıç: '+b+' ('+(1-n)+' gün sonra)',0];
+if(!m.du)return ['Sürekli · Başlangıç: '+b+' ('+n+'. gün)',0];
+if(n>m.du){const e2=new Date(m.sd+'T00:00:00');e2.setDate(e2.getDate()+m.du-1);return ['✓ Kür tamamlandı · '+b+' – '+fd2(dstr(e2)),0]}
+return ['Gün '+n+' / '+m.du+' · Başlangıç: '+b+(n==m.du?' · ⚠ Bugün son gün':n==m.du-1?' · ⚠ Yarın son gün':''),n>=m.du-1]}
+function ab(){return `<div class=ab><button onclick="sy()"><b>🔊</b>Sesli oku</button><button onclick="shr()"><b>📤</b>Özeti paylaş</button></div>`}
+function ban(){const d=S.dr[S.set.pf];if(!d||!d.ap)return '';const df=new Date(d.ap)-new Date();return df>0&&df<1728e5?`<div class=card style="border-color:var(--ac)">📅 Doktor randevusu: ${dtf(new Date(d.ap).getTime())}</div>`:''}
+function vSag(){const t=[['ol','Ölçümler'],['gu','Günlük'],['dr','Doktor']];
+return `<div class=sg>${t.map(x=>`<button class="${ht==x[0]?'on':''}" onclick="ht='${x[0]}';R()">${x[1]}</button>`).join('')}</div>`+(ht=='ol'?vOl():ht=='gu'?vGu():vDr())}
+function vOl(){const L=S.ms.filter(m=>m.pf==S.set.pf&&m.ty==mt).sort((a,b)=>a.ts-b.ts),T=MT[mt];let g='';const Z=L.slice(-14);
+if(Z.length>1){const v=Z.map(m=>m.v),lo=Math.min(...v),hi=Math.max(...v),r=hi-lo||1,pts=v.map((y,i)=>(10+i*(280/(v.length-1))).toFixed(0)+','+(70-(y-lo)/r*60).toFixed(0)).join(' ');g=`<svg viewBox="0 0 300 80" style="width:100%;margin-top:.6rem"><polyline fill="none" stroke="var(--ac)" stroke-width="3" points="${pts}"/></svg><div class=mu>Son ${v.length} ölçüm${mt=='bp'?' (büyük tansiyon)':''}</div>`}
+return `<div class=bt style="margin-bottom:.6rem">${Object.entries(MT).map(([k,v])=>`<button class="sm ${mt==k?'on':''}" onclick="mt='${k}';R()">${v[0]} ${v[1]}</button>`).join('')}</div><div class=card><div class=tr><input id=m1 type=number step=any inputmode=decimal placeholder="${mt=='bp'?'Büyük':T[2]}">${mt=='bp'?'<input id=m2 type=number inputmode=numeric placeholder="Küçük">':''}</div><button class=big onclick="ms()">Kaydet (${T[2]})</button>${g}</div>`+L.slice(-10).reverse().map(m=>`<div class=hi><span>${dtf(m.ts)}</span><b>${m.v}${m.v2?'/'+m.v2:''} <button class=lk onclick="mx(${m.id})">✕</button></b></div>`).join('')}
+function ms(){const v=parseFloat($('#m1').value),w=mt=='bp'?parseFloat($('#m2').value):0;if(isNaN(v)||(mt=='bp'&&isNaN(w))){tst('Değeri yaz');return}S.ms.push({id:Date.now(),pf:S.set.pf,ty:mt,v,v2:w||0,ts:Date.now()});sv();R()}
+function mx(id){S.ms=S.ms.filter(m=>m.id!=id);sv();R()}
+function vGu(){const M=S.meds.filter(m=>m.pf==S.set.pf);
+return `<div class=card><div class=tg style="grid-template-columns:repeat(5,1fr)">${EM.map(x=>`<button class="ch ${jm==x?'on':''}" onclick="jm='${x}';R()">${x}</button>`).join('')}</div><label>Belirti veya yan etki</label><input id=jt value="${e(jv)}" oninput="jv=this.value" placeholder="Örn: baş dönmesi"><label>İlgili ilaç (isteğe bağlı)</label><select id=jd style="width:100%;min-height:3rem;border:2px solid var(--bd);border-radius:.7rem;background:var(--cd);color:var(--tx);font:inherit;padding:0 .5rem"><option value="">Seçme</option>${M.map(m=>`<option>${e(m.n)}</option>`).join('')}</select><button class=big onclick="js()">Kaydet</button></div>`+S.jn.filter(j=>j.pf==S.set.pf).slice(-15).reverse().map(j=>`<div class=card><div class=hd><b>${j.em} ${e(j.nt||'')}</b><button class=lk onclick="jx(${j.id})">✕</button></div><div class=mu>${dtf(j.ts)}${j.dg?' · '+e(j.dg):''}</div></div>`).join('')}
+function js(){S.jn.push({id:Date.now(),pf:S.set.pf,em:jm,nt:$('#jt').value.trim(),dg:$('#jd').value,ts:Date.now()});jv='';sv();R()}
+function jx(id){S.jn=S.jn.filter(j=>j.id!=id);sv();R()}
+function dd(){return S.dr[S.set.pf]||(S.dr[S.set.pf]={ap:'',qs:[]})}
+function vDr(){const d=dd();
+return `<div class=card><label style="margin-top:0">Randevu tarihi ve saati</label><input type=datetime-local value="${d.ap}" onchange="dd().ap=this.value;sv();R()"></div><div class=card><h2>Doktora soracaklarım</h2>${d.qs.map((q,i)=>`<div class=hi><span>• ${e(q)}</span><button class=lk onclick="qx(${i})">✕</button></div>`).join('')||'<div class=mu>Henüz soru yok.</div>'}<div class=tr style="margin-top:.6rem"><input id=qi placeholder="Yeni soru yaz"><button class=sm onclick="qa()">Ekle</button></div>${d.qs.length?`<button class=big onclick="qc()">Soruları paylaş / kopyala</button>`:''}</div>`}
+function qa(){const v=$('#qi').value.trim();if(!v)return;dd().qs.push(v);sv();R()}
+function qx(i){dd().qs.splice(i,1);sv();R()}
+function qc(){cp('Doktora soracaklarım:\n'+dd().qs.map(q=>'• '+q).join('\n'))}
+function vAyar(){const days=[];for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);const ds=dstr(d),n=Object.keys(S.log).filter(k=>k.startsWith(ds)&&S.log[k].ts).length;days.push(`<div class=hi><span>${d.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'short'})}</span><b>${n} alındı</b></div>`)}
+return `<div class=card><h2>Yazı boyutu</h2><div class=bt>${FS.map(f=>`<button class="sm ${S.set.fs==f[1]?'on':''}" onclick="sf(${f[1]})">${f[0]}</button>`).join('')}</div><input type=range min=14 max=32 value=${S.set.fs} oninput="sf(+this.value,1)" style="margin-top:.6rem"></div>
+<div class=card><h2>Tema</h2><div class=bt>${TH.map(t=>`<button class="sm ${S.set.th==t[0]?'on':''}" onclick="S.set.th='${t[0]}';sv();ap();R()">${t[1]}</button>`).join('')}</div></div>
+<div class=card><h2>Bildirim</h2><p class=mu>Uygulama açıkken saati gelince sesli uyarı verir.</p><button class=big onclick="nt()">${S.set.nt?'Bildirim açık ✓':'Bildirimi aç'}</button></div>
+<div class=card><h2>Son 7 gün</h2>${days.join('')}</div>
+<div class=card><h2>Yedekleme</h2><div class=row2><button class=sm onclick="ex()">Yedeği indir</button><button class=sm onclick="$('#fl').click()">Yedeği yükle</button></div><input type=file id=fl accept=".json" hidden onchange="im(this)"></div>
+<div class=card><h2>Ses ve titreşim</h2><div class=bt><button class="sm ${S.set.sp?'on':''}" onclick="S.set.sp=S.set.sp?0:1;sv();R()">Alarmda sesli oku</button><button class="sm ${S.set.vb!==0?'on':''}" onclick="S.set.vb=S.set.vb===0?1:0;sv();R()">Titreşim</button></div></div>${vProf()}<p class=mu style="text-align:center;margin-top:1rem">sebasmobil · AGPL v3.0<br>Bu uygulama tıbbi tavsiye vermez. İlaçlarınız için doktorunuza danışın.</p>`}
+function sf(v,live){S.set.fs=v;sv();ap();if(!live)R()}
+function R(){const v=tab=='bugun'?vBugun():tab=='ilac'?vIlac():tab=='saglik'?vSag():vAyar();$('#pf').innerHTML=tab=='ayar'?'':pc();$('#mn').innerHTML=v;$('#mn').style.setProperty('--pc',(S.profs.find(p=>p.id==S.set.pf)||{}).c||'');
+$('#dt').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
+$('#nv').innerHTML=[['bugun','🏠','Bugün'],['ilac','💊','İlaçlarım'],['saglik','❤️','Sağlık'],['ayar','⚙️','Ayarlar']].map(t=>`<button class="${tab==t[0]?'on':''}" onclick="tab='${t[0]}';R()"><span>${t[1]}</span>${t[2]}</button>`).join('')}
+function fo(id){dop=0;const m=S.meds.find(x=>x.id==id);F=m?{...m,t:[...m.t]}:{n:'',ty:'oral',t:['08:00'],nt:'',sk:null,pf:S.set.pf,prn:0,pz:0,sn:'',ex:'',sd:dstr(new Date()),du:0};fR()}
+function fR(){const o0=$('#ov'),y0=o0.firstElementChild?o0.firstElementChild.scrollTop:0;$('#ov').innerHTML=`<div class="sh fm"><div class=shh><h2>${F.id?'İlacı düzenle':'Yeni ilaç'}</h2><button class=xb onclick="fx()" aria-label="Kapat">✕</button></div>
+<label>İlaç adı</label><input value="${e(F.n)}" oninput="F.n=this.value" placeholder="Örn: Aspirin">
+<label>Türü</label><div class=tg>${Object.entries(TY).map(([k,v])=>`<button class="ch ${F.ty==k?'on':''}" onclick="F.ty='${k}';fR()">${v[0]}<small>${v[1]}</small></button>`).join('')}</div>
+<label>Ne zaman?</label><div class=bt style="margin-bottom:.5rem"><button class="sm ${F.prn?'':'on'}" onclick="F.prn=0;fR()">Belli saatlerde</button><button class="sm ${F.prn?'on':''}" onclick="F.prn=1;fR()">Gerektiğinde</button></div>${F.prn?'':`<div class=cw>${TP.map((p,i)=>`<button class=c1 onclick="F.t=[...TP[${i}][1]];fR()">${p[0]}</button>`).join('')}</div>
+${F.t.map((t,i)=>`<div class=tr><input type=time value="${t}" onchange="F.t[${i}]=this.value">${F.t.length>1?`<button class=sm onclick="F.t.splice(${i},1);fR()">✕</button>`:''}</div>`).join('')}
+<button class=sm onclick="F.t.push('12:00');fR()">+ Saat ekle</button>`}
+<label>Kaç gün kullanılacak?</label><div class=cw>${[0,3,5,7,10,14].map(n=>`<button class="c1 ${F.du==n?'on':''}" onclick="F.du=${n};fR()">${n?n+' gün':'Sürekli'}</button>`).join('')}</div><input type=number min=1 inputmode=numeric placeholder="Başka gün sayısı yaz" value="${[0,3,5,7,10,14].includes(F.du)?'':F.du}" oninput="F.du=+this.value||0">
+<details ${dop?'open':''} ontoggle="dop=this.open?1:0"><summary>Daha fazla seçenek</summary><label>Başlangıç tarihi</label><input type=date value="${F.sd||''}" onchange="F.sd=this.value"><label>Saklama notu</label><input value="${e(F.sn||'')}" oninput="F.sn=this.value" placeholder="Örn: Buzdolabında sakla"><label>Son kullanma tarihi</label><input type=date value="${F.ex||''}" onchange="F.ex=this.value"><label>Not</label><input value="${e(F.nt||'')}" oninput="F.nt=this.value" placeholder="Örn: Yemekten sonra"><label>Kutuda kalan adet</label><input type=number min=0 value="${F.sk==null?'':F.sk}" oninput="F.sk=this.value===''?null:+this.value"></details>
+${F.id?`<button class=sm style="margin-top:.8rem" onclick="F.pz=!F.pz;fR()">${F.pz?'▶ Kullanıma devam et':'⏸ Ara ver (geçici durdur)'}</button>${F.pz?'<div class=mu>Ara verilen ilaç için hatırlatma yapılmaz.</div>':''}`:''}<button class=big onclick="fs()">Kaydet</button>${F.id?`<button class="big wr" onclick="fd()">Sil</button>`:''}<button class=big style="background:none;color:var(--tx);border:2px solid var(--bd)" onclick="fx()">Vazgeç</button></div>`;$('#ov').className='ov on';o0.firstElementChild.scrollTop=y0}
+let dop=0;
+function fx(){$('#ov').className='ov';$('#ov').innerHTML=''}
+function fs(){if(!F.n.trim()){tst('İlaç adını yaz');return}F.n=F.n.trim();if(!F.sd)F.sd=dstr(new Date());F.t=[...new Set(F.t.filter(Boolean))].sort();if(!F.t.length)F.t=['08:00'];
+if(F.id){const i=S.meds.findIndex(x=>x.id==F.id);S.meds[i]=F}else{F.id=Date.now();S.meds.push(F)}sv();fx();R()}
+function fd(){ask('Bu ilaç silinsin mi?',()=>{S.meds=S.meds.filter(x=>x.id!=F.id);sv();fx();R()})}
+function tst(m){const t=$('#tt');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',4000)}
+function bp(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();a.close()},450)}catch(x){}}
+function al(m,t){tst('⏰ İlaç zamanı: '+(S.profs.length>1?((S.profs.find(p=>p.id==m.pf)||{}).n||'')+' · ':'')+m.n+' ('+t+')');bp();try{S.set.vb!==0&&navigator.vibrate&&navigator.vibrate([200,100,200])}catch(x){}if(S.set.sp)say('İlaç zamanı. '+m.n);
+try{if(S.set.nt&&Notification.permission=='granted')new Notification('İlaç zamanı',{body:m.n+' · '+t})}catch(x){}R()}
+function nt(){if(!('Notification' in window)){tst('Bu tarayıcı bildirimi desteklemiyor');return}Notification.requestPermission().then(p=>{S.set.nt=p=='granted'?1:0;sv();R();if(p!='granted')tst('Bildirim izni verilmedi')})}
+function tk(){const h=hm(new Date());doses(1).forEach(({m,t,k})=>{const l=S.log[k]||{};if(l.ts)return;
+if(l.snz){if(Date.now()>=l.snz&&!fired[k+l.snz]){fired[k+l.snz]=1;delete S.log[k];sv();al(m,t)}}
+else if(t==h&&!fired[k]){fired[k]=1;al(m,t)}})}
+function ex(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='ilac-takip-yedek-'+dstr(new Date())+'.json';a.click()}
+function im(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.meds)throw 0;ask('Yedek yüklenirse mevcut veriler silinir. Devam edilsin mi?',()=>{S=Object.assign(S,x);mg();sv();ap();R()})}catch(x){tst('Geçersiz yedek dosyası')}};r.readAsText(f)}
+mg();$('#vb').textContent='İlaç Takip '+VER+' | ©sebasmobil 2026 | AGPL v3.0';ap();R();setInterval(tk,20000);
+if(!S.set.fi){$('#ov').innerHTML=`<div class=sh><h2>Yazı boyutu nasıl olsun?</h2>${FS.map(f=>`<button class=big style="font-size:${f[1]/20}rem" onclick="sf(${f[1]});S.set.fi=1;sv();fx()">${f[0]}</button>`).join('')}</div>`;$('#ov').className='ov on'}
+</script></body></html>
