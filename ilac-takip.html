@@ -92,7 +92,7 @@ input,select,textarea{font-size:max(16px,1rem)!important}
 <nav id="nv"></nav>
 <div class="ov" id="ov"></div><div class="ov" id="md"></div>
 <script>
-const VER='1.2.0';
+const VER='1.2.1';
 const $=s=>document.querySelector(s),K='sebasmobil-ilac-v1';
 const TY={oral:['💊','Ağızdan','İçtim'],cilt:['🧴','Cilde sürülen','Sürdüm'],damla:['💧','Damla','Damlattım'],igne:['💉','İğne','Yaptım'],sprey:['🌬️','Sprey','Kullandım'],flaster:['🩹','Flaster','Yapıştırdım'],fitil:['🕯️','Fitil','Kullandım']};
 const TP=[['Günde 1 kez',['08:00']],['Sabah-akşam',['08:00','20:00']],['Günde 3 kez',['08:00','14:00','20:00']],['Gece',['22:00']]];
@@ -136,6 +136,16 @@ else{if(t<now)c='late';b=`<button class=big onclick="take('${k}')">${ty[0]} ${ty
 return `<div class="card ${c}"><div class=hd><b>${ty[0]} ${e(m.n)}</b><span class=tm>${t}</span></div>${m.du?`<div class=mu>Gün ${dn(m)} / ${m.du}${dn(m)==m.du?' · son gün ⚠':''}</div>`:''}${m.dz?`<div class=mu>💊 ${e(m.dz)}</div>`:''}${m.nt?`<div class=mu>📝 ${e(m.nt)}</div>`:''}${m.sn?`<div class=mu>📦 ${e(m.sn)}</div>`:''}${b}</div>`}).join('');
 const px=P.map(m=>{const ty=TY[m.ty]||TY.oral,k=lk(m.id),l=k?S.log[k].ts:0;return `<div class=card><div class=hd><b>${ty[0]} ${e(m.n)}</b></div>${m.dz?`<div class=mu>💊 ${e(m.dz)}</div>`:''}${m.nt?`<div class=mu>📝 ${e(m.nt)}</div>`:''}<div class=mu>${l?'Son doz: '+hm(new Date(l))+' ('+ag(l)+')':'Henüz kullanılmadı'}</div><button class=big onclick="pn(${m.id})">${ty[0]} ${ty[2]}</button>${l?`<button class=lk style="margin:.4rem 0 0" onclick="undo('${k}')">Son kaydı geri al</button>`:''}</div>`}).join('');
 return ban()+ab()+(D.length?`<div class=prog>${n===D.length?'🎉 Bugünkü ilaçlar tamam!':n+' / '+D.length+' tamamlandı'}</div>`+h:'')+(P.length?`<h2 style="margin-top:.4rem">Gerektiğinde</h2>`+px:'')}
+function gsh(id,h){const m=S.meds.find(x=>x.id==id),o=$('#md');o.innerHTML=`<div class=sh><div class=shh><h2>${e(m.n)}</h2><button class=xb onclick="gh(${id})" aria-label="Geri">✕</button></div>${h}</div>`;o.className='ov on'}
+function gm(id,ds,t){const td=dstr(new Date()),tv=/^\d\d:\d\d$/.test(t)?t:hm(new Date());
+gsh(id,`<div class=mu>Aldığın saati yaz; kayıt o güne o saatte işlenir.</div><label class=mu>Tarih</label><input type=date id=gd value="${ds}" max="${td}"><label class=mu>Saat</label><input type=time id=gt value="${tv}"><button class=big style="margin-top:.8rem" onclick="gms(${id},'${t}')">Kaydet</button>`)}
+function gms(id,t){const m=S.meds.find(x=>x.id==id),ds=$('#gd').value,tm=$('#gt').value;if(!ds||!tm){tst('Tarih ve saati seç');return}
+const ts=new Date(ds+'T'+tm+':00').getTime();if(isNaN(ts)||ts>Date.now()){tst('Gelecek bir zaman olamaz');return}
+const sl=/^\d\d:\d\d$/.test(t)&&!m.prn&&!S.log[ds+'|'+id+'|'+t]&&m.t.includes(t),k=sl?ds+'|'+id+'|'+t:ds+'|'+id+'|p'+ts;
+S.log[k]={ts};if(m.sk!=null&&m.sk>0)m.sk--;sv();R();gh(id)}
+function ge(id,k){const v=S.log[k];if(!v)return;gsh(id,`<div class=mu>${fd3(k.split('|')[0])} · alındığı saati düzelt</div><input type=time id=gt value="${hm(new Date(v.ts))}"><button class=big style="margin-top:.8rem" onclick="ges(${id},'${k}')">Kaydet</button><button class=big style="background:none;color:var(--tx);border:2px solid var(--bd);margin-top:.5rem" onclick="ged(${id},'${k}')">Bu kaydı sil</button>`)}
+function ges(id,k){const tm=$('#gt').value,ts=new Date(k.split('|')[0]+'T'+tm+':00').getTime();if(!tm||isNaN(ts)||ts>Date.now()){tst('Geçerli bir saat seç');return}S.log[k].ts=ts;sv();R();gh(id)}
+function ged(id,k){ask('Bu doz kaydı silinsin mi?',()=>{undo(k);gh(id)})}
 function gh(id,n){n=n||30;const m=S.meds.find(x=>x.id==id);if(!m)return;const td=new Date(),today=dstr(td),now=hm(td),ty=TY[m.ty]||TY.oral;
 const by={};let tot=0,ms=0;
 Object.keys(S.log).forEach(k=>{const v=S.log[k],q=k.split('|');if(!v.ts||q[1]!=id)return;tot++;(by[q[0]]=by[q[0]]||[]).push({k,t:q[2],ts:v.ts})});
@@ -146,16 +156,16 @@ for(let i=0;;i++){const d=new Date();d.setDate(d.getDate()-i);const ds=dstr(d);
 if(ds<m.sd&&!by[ds])break;
 if(i>=n){more=true;break}
 const L=(by[ds]||[]).sort((a,b)=>a.ts-b.ts),sch=m.prn?[]:m.t,lines=[],used={};
-sch.forEach(t=>{const hit=L.find(x=>x.t==t);if(hit){used[hit.k]=1;lines.push(`<div class=hi><span>🕐 ${t}</span><b>✓ ${hm(new Date(hit.ts))} alındı</b></div>`)}});
+sch.forEach(t=>{const hit=L.find(x=>x.t==t);if(hit){used[hit.k]=1;lines.push(`<div class=hi><span>🕐 ${t}</span><span><b>✓ ${hm(new Date(hit.ts))} alındı</b> <button class=sm onclick="ge(${id},'${hit.k}')">✎</button></span></div>`)}});
 const ext=L.filter(x=>!used[x.k]);
 let miss=sch.filter(t=>!L.some(x=>x.t==t)&&ds>=m.sd&&(ds<today||t<now));
 miss=miss.slice(Math.min(ext.length,miss.length));
-miss.forEach(t=>{ms++;lines.push(`<div class=hi><span>🕐 ${t}</span><b style="color:var(--wr)">✗ alınmadı</b></div>`)});
-ext.forEach(x=>lines.push(`<div class=hi><span>${m.prn?'Kullanım':'Ek / plan dışı'}</span><b>✓ ${hm(new Date(x.ts))} alındı</b></div>`));
+miss.forEach(t=>{ms++;lines.push(`<div class=hi><span>🕐 ${t}</span><span><b style="color:var(--wr)">✗ alınmadı</b> <button class=sm onclick="gm(${id},'${ds}','${t}')">Aldım</button></span></div>`)});
+ext.forEach(x=>lines.push(`<div class=hi><span>${m.prn?'Kullanım':'Ek / plan dışı'}</span><span><b>✓ ${hm(new Date(x.ts))} alındı</b> <button class=sm onclick="ge(${id},'${x.k}')">✎</button></span></div>`));
 sch.filter(t=>ds==today&&t>=now&&!L.some(x=>x.t==t)).forEach(t=>lines.push(`<div class=hi><span>🕐 ${t}</span><span class=mu>bekliyor</span></div>`));
 if(lines.length)rows+=`<div style="margin-top:.7rem"><b>${lab(ds)}</b><div class=mu>${ds==today||ds==yS?fd3(ds):''}</div>${lines.join('')}</div>`}
 const lkk=lk(id),last=lkk?S.log[lkk].ts:0,o=$('#md');
-o.innerHTML=`<div class=sh><div class=shh><h2>${ty[0]} ${e(m.n)}</h2><button class=xb onclick="$('#md').className='ov'" aria-label="Kapat">✕</button></div><div class=mu>${last?'Son doz: '+fd3(lkk.split('|')[0])+' '+hm(new Date(last))+' ('+ag(last)+')':'Henüz doz kaydı yok'}</div><div class=mu>Toplam ${tot} doz kaydı${ms?' · bu aralıkta '+ms+' atlanan doz':''}</div>${rows||'<div class=em>Bu ilaç için henüz kayıt yok.</div>'}${more?`<button class=big style="margin-top:.8rem" onclick="gh(${id},${n+30})">Daha eski kayıtlar</button>`:''}</div>`;
+o.innerHTML=`<div class=sh><div class=shh><h2>${ty[0]} ${e(m.n)}</h2><button class=xb onclick="$('#md').className='ov'" aria-label="Kapat">✕</button></div><div class=mu>${last?'Son doz: '+fd3(lkk.split('|')[0])+' '+hm(new Date(last))+' ('+ag(last)+')':'Henüz doz kaydı yok'}</div><div class=mu>Toplam ${tot} doz kaydı${ms?' · bu aralıkta '+ms+' atlanan doz':''}</div>${rows||'<div class=em>Bu ilaç için henüz kayıt yok.</div>'}${more?`<button class=big style="margin-top:.8rem" onclick="gh(${id},${n+30})">Daha eski kayıtlar</button>`:''}<button class=sm style="margin-top:.8rem;width:100%" onclick="gm(${id},'${today}','')">+ Geçmişe doz ekle</button></div>`;
 o.className='ov on'}
 function vIlac(){const l=S.meds.filter(m=>m.pf==S.set.pf&&!isA(m)).map(m=>{const ty=TY[m.ty]||TY.oral,low=m.sk!=null&&m.sk<=(m.prn?3:m.t.length*3),x=xw(m);
 return `<div class=card style="${m.pz||st(m)!='on'?'opacity:.6':''}"><div class=hd><b>${ty[0]} ${e(m.n)}</b><span class=mu>${ty[1]}</span></div><div class=mu>${m.pz?'⏸ Ara verildi':m.prn?'Gerektiğinde':'🕐 '+m.t.join(' · ')}</div>${m.dz?`<div class=mu>💊 Doz: ${e(m.dz)}</div>`:''}<div class=mu style="${ki(m)[1]?'color:var(--wr);font-weight:700':''}">${ki(m)[0]}</div>${m.sk!=null?`<div class=mu style="${low?'color:var(--wr);font-weight:700':''}">${low?'⚠ Az kaldı: ':'Kalan: '}${m.sk} adet</div>`:''}${x?`<div class=mu style="${x[1]?'color:var(--wr);font-weight:700':''}">${x[0]}</div>`:''}${m.sn?`<div class=mu>📦 Saklama: ${e(m.sn)}</div>`:''}${m.nt?`<div class=mu>📝 Not: ${e(m.nt)}</div>`:''}${(()=>{const q=lk(m.id);return q?`<div class=mu>🕘 Son doz: ${fd3(q.split('|')[0])} ${hm(new Date(S.log[q].ts))} (${ag(S.log[q].ts)})</div>`:`<div class=mu>🕘 Henüz doz kaydı yok</div>`})()}<div class=row2><button class=sm onclick="gh(${m.id})">🕘 Geçmiş</button><button class=sm onclick="fo(${m.id})">✏️ Düzenle</button><button class=sm onclick="qa2(${m.id})">📦 Arşivle</button></div></div>`}).join('');
