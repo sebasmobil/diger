@@ -92,7 +92,7 @@ input,select,textarea{font-size:max(16px,1rem)!important}
 <nav id="nv"></nav>
 <div class="ov" id="ov"></div><div class="ov" id="md"></div>
 <script>
-const VER='1.2.1';
+const VER='1.2.2';
 const $=s=>document.querySelector(s),K='sebasmobil-ilac-v1';
 const TY={oral:['💊','Ağızdan','İçtim'],cilt:['🧴','Cilde sürülen','Sürdüm'],damla:['💧','Damla','Damlattım'],igne:['💉','İğne','Yaptım'],sprey:['🌬️','Sprey','Kullandım'],flaster:['🩹','Flaster','Yapıştırdım'],fitil:['🕯️','Fitil','Kullandım']};
 const TP=[['Günde 1 kez',['08:00']],['Sabah-akşam',['08:00','20:00']],['Günde 3 kez',['08:00','14:00','20:00']],['Gece',['22:00']]];
@@ -176,7 +176,7 @@ const EM=['😀','🙂','😐','😟','😣'];
 const dtf=ts=>{const d=new Date(ts);return d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})+' '+hm(d)};
 function vb(){try{S.set.vb!==0&&navigator.vibrate&&navigator.vibrate(40)}catch(x){}}
 function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';speechSynthesis.speak(u)}catch(x){}}
-function sy(){const r=doses().filter(x=>!(S.log[x.k]||{}).ts);say(r.length?'Bugün alınacak '+r.length+' ilaç var. '+r.map(x=>x.t+' '+x.m.n).join('. '):'Bugünkü ilaçların hepsi tamam.')}
+function sy(){const r=doses().filter(x=>!(S.log[x.k]||{}).ts);say(r.length?r.map(x=>{const q=x.t.split(':');return 'Saat '+Number(q[0])+(q[1]&&q[1]!='00'?' '+Number(q[1]):'')+', '+x.m.n+' alınacak.'}).join(' '):'Bugün alınacak başka bir şey kalmadı.')}
 function cp(t){if(navigator.share){navigator.share({text:t}).catch(()=>{})}else{try{navigator.clipboard.writeText(t).then(()=>tst('Kopyalandı'))}catch(x){tst('Kopyalanamadı')}}}
 function shr(){const D=doses(),p=S.profs.find(x=>x.id==S.set.pf),n=D.filter(x=>(S.log[x.k]||{}).ts).length;cp((p?p.n+' · ':'')+new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long'})+'\n'+n+'/'+D.length+' ilaç alındı\n'+D.map(x=>((S.log[x.k]||{}).ts?'✓ ':'✗ ')+x.t+' '+x.m.n).join('\n'))}
 const fd2=d=>new Date(d+'T00:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long'});
