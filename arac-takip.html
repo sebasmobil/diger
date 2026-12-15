@@ -212,7 +212,7 @@ const money=n=>(+n||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFr
 const dt=s=>s?s.split('-').reverse().join('.'):'';
 const days=s=>Math.round((new Date(s)-new Date(iso(new Date())))/864e5);
 const nf=n=>Math.round(n).toLocaleString('tr-TR');
-let db,view='home',edit=null,ev=null,photo='',rp=365,f={q:'',c:'',a:'',b:'',t:''};
+let db,view='home',edit=null,ev=null,photo='',rp=365,hf='all',hp=0,f={q:'',c:'',a:'',b:'',t:''};
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.vehicles)return d}catch(e){}const d={vehicles:[],expenses:[],cats:[]};seed(d);return d}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Depolama dolu: fotoğrafları azaltın')}}
 function seed(d){
@@ -249,12 +249,14 @@ const plate=p=>`<span class="plate"><b>TR</b>${esc(p||'—')}</span>`;
 function toast(t){const e=document.createElement('div');e.id='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2200)}
 function cons(ex){const fu=ex.filter(e=>kind(e.cat)=='fuel'&&e.km>0&&e.liters>0).sort((a,b)=>a.km-b.km),out=[];let pi=-1;
  fu.forEach((e,i)=>{if(e.full){if(pi>=0){let l=0;for(let j=pi+1;j<=i;j++)l+=fu[j].liters;const d=e.km-fu[pi].km;if(d>0)out.push({date:e.date,v:l/d*100})}pi=i}});return out}
-function perKm(v,ex){const ks=ex.map(e=>e.km).filter(k=>k>0);if(!ks.length)return null;const d=Math.max(...ks)-Math.min(+v.startKm||Infinity,...ks);return d>0?sum(ex)/d:null}
+function perKm(v,ex,kmPool,useStart=true){const ks=(kmPool||ex).map(e=>e.km).filter(k=>k>0);if(!ks.length)return null;const mn=useStart?Math.min(+v.startKm||Infinity,...ks):Math.min(...ks);const d=Math.max(...ks)-mn;return d>0?sum(ex)/d:null}
 function rems(v){const ex=exAll(v),r=[];
  db.catList.filter(x=>['ins','kasko','mtv','muayene'].includes(x.k)).forEach(({n:c})=>{const l=ex.filter(e=>e.cat==c&&e.end).sort((a,b)=>b.end.localeCompare(a.end))[0];if(l){const d=days(l.end);
   r.push({t:c,lv:d<0?'r':d<=30?'y':'g',k:d,x:(d<0?-d+' gün geçti':d+' gün kaldı')+' — '+dt(l.end)+(l.co?' — '+l.co:''),sg:l.end})}});
  const b=ex.filter(e=>kind(e.cat)=='bakim'&&e.nextKm).sort((a,c)=>c.date.localeCompare(a.date))[0];
- if(b){const k=b.nextKm-curKm(v);r.push({t:'Sonraki bakım',lv:k<=0?'r':k<=1000?'y':'g',k:k/40,x:(k>0?nf(k)+' km kaldı':nf(-k)+' km geçti')+' — hedef '+nf(b.nextKm)+' km',sg:b.nextKm})}
+ if(b){const k=b.nextKm-curKm(v);r.push({t:'Sonraki bakım (km)',lv:k<=0?'r':k<=1000?'y':'g',k:k/40,x:(k>0?nf(k)+' km kaldı':nf(-k)+' km geçti')+' — hedef '+nf(b.nextKm)+' km',sg:b.nextKm})}
+ const bd=ex.filter(e=>kind(e.cat)=='bakim'&&e.end).sort((a,c)=>c.end.localeCompare(a.end))[0];
+ if(bd){const d=days(bd.end);r.push({t:'Sonraki bakım (tarih)',lv:d<0?'r':d<=30?'y':'g',k:d,x:(d<0?-d+' gün geçti':d+' gün kaldı')+' — '+dt(bd.end),sg:bd.end})}
  r.forEach(o=>o.id=v.id+'|'+o.t+'|'+o.lv+'|'+o.sg);return r.sort((a,b)=>a.k-b.k)}
 const alertH=r=>`<div class="al ${r.lv}"><b>${r.t}</b><small>${r.x}</small></div>`;
 // ---- Grafikler ----
@@ -274,19 +276,28 @@ set(){return'<h2>⚙️ Ayarlar</h2>'+VIEWS.set2()},
 nov(){return`<div class="card"><h2>Henüz araç yok</h2><p class="mu">Başlamak için bir araç ekle.</p><button class="btn" onclick="addV()">➕ Araç ekle</button></div>`},
 trip(){const ts=(db.trips||[]).filter(t=>t.vid==V().id);
  return`<div class="card"><label style="margin-top:0">Yeni yolculuk</label><div class="row" style="padding:0"><input id="tn" style="flex:1" placeholder="Diyarbakır → İzmir"><button class="btn" style="margin:0" onclick="newTrip()">Başlat</button></div><p class="mu" style="font-size:12px;margin:6px 0 0">Yola çıkarken depoyu doldur ve "Depo doldu" ile gir. Varışta depoyu tekrar doldur.</p></div>`+(ts.map(tripCard).join('')||'<div class="card mu">Henüz yolculuk yok.</div>')},
-home(){const v=V(),ex=exps(),t=iso(new Date()),c=cons(ex),y=ex.filter(e=>e.date>=off(-365)),pk=perKm(v,ex),al=rems(v).filter(r=>r.lv!='g');
- return`<div class="g"><div class="k"><small>Bu ay</small><b>${money(sum(ex.filter(e=>e.date.slice(0,7)==t.slice(0,7))))}</b></div><div class="k"><small>Son 12 ay</small><b>${money(sum(y))}</b></div>
- <div class="k"><small>Ort. tüketim</small><b>${c.length?(c.reduce((a,x)=>a+x.v,0)/c.length).toFixed(1)+' L/100 km':'—'}</b></div><div class="k"><small>Km başı maliyet</small><b>${pk?money(pk):'—'}</b></div></div>
+home(){const v=V(),all=exps(),t=iso(new Date()),al=rems(v).filter(r=>r.lv!='g');
+ const inScope=e=>hf=='all'||(hf=='fuel'&&kind(e.cat)=='fuel')||(hf=='maint'&&(['bakim','lastik'].includes(kind(e.cat))||e.cat=='Onarım/Parça'))||(hf=='fixed'&&['ins','kasko','mtv','muayene'].includes(kind(e.cat)));
+ const exP=hp?all.filter(e=>e.date>=off(-hp)):all,exS=all.filter(inScope),exF=exP.filter(inScope);
+ const pLbl={0:'Baştan beri',365:'Son 12 ay',90:'Son 3 ay',30:'Son 30 gün'}[hp];
+ const c=cons(exP),lastC=c.length?c[c.length-1].v:null,avgC=c.length?c.reduce((a,x)=>a+x.v,0)/c.length:null;
+ const fuP=exP.filter(e=>kind(e.cat)=='fuel'),pkAll=perKm(v,exF,exP,hp==0),pkFuel=perKm(v,fuP,exP,hp==0);
+ const totL=hf=='fuel'?exF.reduce((a,e)=>a+(e.liters||0),0):0;
+ const pkHtml=hf=='all'?(pkFuel?`<b>${money(pkFuel)}</b><small style="margin-top:2px">Yakıt • Genel: ${money(pkAll)}</small>`:`<b>${pkAll?money(pkAll):'—'}</b>`):`<b>${pkAll?money(pkAll):'—'}</b>`;
+ return`<div class="strip" style="padding-bottom:2px">${[['all','Tümü'],['fuel','⛽ Yakıt'],['maint','🔧 Bakım'],['fixed','🛡️ Sabit']].map(o=>`<button class="chip ${hf==o[0]?'on':''}" onclick="hf='${o[0]}';render()">${o[1]}</button>`).join('')}</div>
+ <div class="strip">${[[0,'Baştan beri'],[365,'Son 12 ay'],[90,'Son 3 ay'],[30,'Son 30 gün']].map(o=>`<button class="chip ${hp==o[0]?'on':''}" onclick="hp=${o[0]};render()">${o[1]}</button>`).join('')}</div>
+ <div class="g"><div class="k"><small>${pLbl}</small><b>${money(sum(exF))}</b>${totL?`<small style="margin-top:2px">${nf(totL)} L yakıt</small>`:''}</div><div class="k"><small>Bu ay</small><b>${money(sum(exS.filter(e=>e.date.slice(0,7)==t.slice(0,7))))}</b></div>
+ <div class="k"><small>Tüketim</small><b>${avgC?avgC.toFixed(1)+' L/100 km':'—'}</b>${c.length>1?`<small style="margin-top:2px">Son dolum: ${lastC.toFixed(1)} L</small>`:''}</div><div class="k"><small>Km başı maliyet</small>${pkHtml}</div></div>
  ${actB()}<h2>Yaklaşan ve geciken işler</h2>${al.length?al.map(alertH).join(''):'<div class="card mu">Yaklaşan iş yok. Sigorta, muayene ve bakım tarihleri yakınlaşınca burada görünür.</div>'}
- <h2>Kategoriler</h2><div class="strip">${(()=>{const cg={};ex.forEach(e=>{(cg[e.cat]=cg[e.cat]||{a:0,n:0}).a+=e.amount;cg[e.cat].n++});return Object.entries(cg).sort((a,b)=>b[1].a-a[1].a).map(([k,x])=>`<button class="mini" data-c="${esc(k)}" onclick="catGo(this.dataset.c)"><span>${icon(k)}</span><div><b>${esc(k)}</b><small>${money(x.a)}</small></div></button>`).join('')||'<span class="mu">Henüz kayıt yok.</span>'})()}</div>
- <h2>Son kayıtlar</h2><div class="card">${ex.slice(0,5).map(row).join('')||'<p class="mu">Henüz kayıt yok. "Ekle" ile ilk masrafı girin.</p>'}</div>`},
-add(){const x=edit?db.expenses.find(e=>e.id==edit):{date:iso(new Date()),cat:allCats().includes(window.lc)?window.lc:fuelCat(),full:true,km:curKm(V())||''},ks=allCats();photo=x.photo||'';
+ <h2>Kategoriler <span class="mu" style="font-size:12px;font-weight:400">(${pLbl})</span></h2><div class="strip">${(()=>{const cg={};exP.forEach(e=>{(cg[e.cat]=cg[e.cat]||{a:0,n:0}).a+=e.amount;cg[e.cat].n++});return Object.entries(cg).sort((a,b)=>b[1].a-a[1].a).map(([k,x])=>`<button class="mini" data-c="${esc(k)}" onclick="catGo(this.dataset.c)"><span>${icon(k)}</span><div><b>${esc(k)}</b><small>${money(x.a)}</small></div></button>`).join('')||'<span class="mu">Henüz kayıt yok.</span>'})()}</div>
+ <div style="display:flex;justify-content:space-between;align-items:center"><h2>Son kayıtlar</h2>${exF.length>5?`<a style="color:var(--pr);font-size:13px;cursor:pointer" onclick="f={q:'',c:hf=='fuel'?fuelCat():'',a:hp?off(-hp):'',b:'',t:''};go('list')">Tümünü gör (${exF.length})</a>`:''}</div><div class="card">${exF.slice(0,5).map(row).join('')||'<p class="mu">Bu filtrede kayıt yok.</p>'}</div>`},
+add(){const ck=curKm(V()),x=edit?db.expenses.find(e=>e.id==edit):{date:iso(new Date()),cat:allCats().includes(window.lc)?window.lc:fuelCat(),full:true,km:''},ks=allCats();photo=x.photo||'';
  return`<div class="card"><h2>${edit?'Kaydı düzenle':'Masraf ekle'}</h2>
  <label>Kategori</label><input id="c" type="hidden" value="${esc(x.cat)}">${catStrip(x.cat)}
  <label>Tarih</label><input id="d" type="date" value="${x.date||''}">${tsel(x)}
  <div id="bf" class="card" style="margin:8px 0"><div class="two"><div><label>Litre</label><input id="l" type="number" step="0.01" inputmode="decimal" value="${x.liters||''}" oninput="calc('l')"></div><div><label>Birim fiyat (₺/L)</label><input id="u" type="number" step="0.01" inputmode="decimal" value="${x.unit||''}" oninput="calc('u')"></div></div>
  <label>İstasyon</label><input id="st" type="hidden" value="${esc(x.station)}">${stChips(x.station||'')}<label class="ck"><input id="fu" type="checkbox" ${x.full?'checked':''}> Depo doldu</label><p class="mu" style="margin:6px 0 0;font-size:12px">Litre × birim fiyat = tutar. Tutarı değiştirirsen birim fiyat, litre veya fiyatı değiştirirsen tutar otomatik güncellenir.</p></div>
- <div class="two"><div><label>Tutar (₺)</label><input id="a" type="number" step="0.01" inputmode="decimal" value="${x.amount||''}" oninput="calc('a')"></div><div><label>Kilometre</label><input id="k" type="number" inputmode="numeric" value="${x.km||''}"></div></div>
+ <div class="two"><div><label>Tutar (₺)</label><input id="a" type="number" step="0.01" inputmode="decimal" value="${x.amount||''}" oninput="calc('a')"></div><div><label>Kilometre</label><input id="k" type="number" inputmode="numeric" value="${x.km||''}" placeholder="${ck?'Son: '+nf(ck)+' km':''}"></div></div>
  <div id="bc"><label>Şirket / poliçe no</label><input id="co" value="${esc(x.co)}"></div>
  <div id="be"><label>Bitiş / sonraki tarih</label><input id="en" type="date" value="${x.end||''}"></div>
  <div id="bn"><label>Sonraki bakım km</label><input id="nk" type="number" inputmode="numeric" value="${x.nextKm||''}"></div>
@@ -296,12 +307,12 @@ add(){const x=edit?db.expenses.find(e=>e.id==edit):{date:iso(new Date()),cat:all
 list(){return`<div class="card"><input placeholder="Ara…" value="${esc(f.q)}" oninput="setF('q',this.value)"><div class="two"><select onchange="setF('c',this.value)"><option value="">Tüm kategoriler</option>${allCats().map(k=>`<option ${k==f.c?'selected':''}>${esc(k)}</option>`).join('')}</select><select onchange="setF('t',this.value)"><option value="">Tüm yolculuklar</option>${(db.trips||[]).filter(t=>t.vid==V().id).map(t=>`<option value="${t.id}" ${t.id==f.t?'selected':''}>${esc(t.name)}</option>`).join('')}</select>
  <div><label>Başlangıç</label><input type="date" value="${f.a}" onchange="setF('a',this.value)"></div><div><label>Bitiş</label><input type="date" value="${f.b}" onchange="setF('b',this.value)"></div></div></div><div id="lr">${listRows()}</div>`},
 rep(){const v=V(),all=exps(),ex=all.filter(e=>!rp||e.date>=off(-rp)),m={};ex.forEach(e=>m[e.cat]=(m[e.cat]||0)+e.amount);
- const mk=[];for(let i=11;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);mk.push(iso(d).slice(0,7))}
+ const mc=rp==30?2:rp==90?3:12,mk=[];for(let i=mc-1;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);mk.push(iso(d).slice(0,7))}
  const fu=ex.filter(e=>kind(e.cat)=='fuel'),st={};fu.forEach(e=>{const s=e.station||'Belirsiz';st[s]=st[s]||{a:0,l:0};st[s].a+=e.amount;st[s].l+=e.liters||0});
  return`<div class="card"><select onchange="rp=+this.value;render()">${[[30,'Son 30 gün'],[90,'Son 3 ay'],[365,'Son 12 ay'],[0,'Tüm zamanlar']].map(o=>`<option value="${o[0]}" ${o[0]==rp?'selected':''}>${o[1]}</option>`).join('')}</select><p>Toplam: <b>${money(sum(ex))}</b></p><div class="row" style="padding:0;gap:8px"><button class="btn s" style="flex:1;margin:0" onclick="pdf()">📄 PDF indir</button><button class="btn s" style="flex:1;margin:0" onclick="exp('csv')">📊 Excel (CSV)</button></div><p class="mu" style="font-size:12px;margin:6px 0 0">PDF ve Excel, seçili araç ve dönem için hazırlanır.</p></div>
  <div class="card"><h2>Kategoriye göre</h2>${pie(Object.entries(m).sort((a,b)=>b[1]-a[1]))}</div>
- <div class="card"><h2>Aylık masraf (son 12 ay)</h2>${bars(mk.map(k=>[k,sum(all.filter(e=>e.date.slice(0,7)==k))]))}</div>
- <div class="card"><h2>Yakıt tüketimi trendi</h2>${line(cons(all))}</div>
+ <div class="card"><h2>Aylık masraf</h2>${bars(mk.map(k=>[k,sum(ex.filter(e=>e.date.slice(0,7)==k))]))}</div>
+ <div class="card"><h2>Yakıt tüketimi trendi</h2>${line(cons(ex))}</div>
  <div class="card"><h2>İstasyon bazlı yakıt</h2>${Object.entries(st).sort((a,b)=>b[1].a-a[1].a).map(([s,x])=>`<div class="row"><div class="rb"><b>${esc(s)}</b><small>${x.l?'Ort. '+(x.a/x.l).toFixed(2)+' ₺/L':''}</small></div><div class="am">${money(x.a)}</div></div>`).join('')||'<p class="mu">Yakıt kaydı yok.</p>'}</div>`},
 rem(){const r=rems(V());return`<h2>Hatırlatıcılar</h2>${r.map(alertH).join('')||'<div class="card mu">Sigorta, kasko, MTV veya muayene kaydı girerken "Bitiş / sonraki tarih" alanını doldurun; bakım için "Sonraki bakım km" girin.</div>'}`},
 veh(){
@@ -317,9 +328,11 @@ set2(){return`<div class="card"><h2>Görünüm</h2><p class="mu">Otomatik seçil
  <div class="card"><h2>Yakıt istasyonları</h2><p class="mu">Opet, Shell gibi istasyonları ekle, yeniden adlandır veya sil.</p><button class="btn s" onclick="stMgr()">İstasyonları yönet</button></div>
  <div class="card"><h2>Örnek veri</h2><button class="btn s" onclick="delSample()">Örnek verileri sil</button><button class="btn s" onclick="loadSample()">Örnek veri yükle</button></div>
  <div class="card"><h2>Tüm verileri sıfırla</h2><button class="btn d" onclick="resetAll()">Sıfırla</button></div>`}};
+function clearF(){f={q:'',c:'',a:'',b:'',t:''};render()}
 function listRows(){const a=exps().filter(e=>(!f.c||e.cat==f.c)&&(!f.t||e.tid==f.t)&&(!f.a||e.date>=f.a)&&(!f.b||e.date<=f.b)&&(!f.q||(e.desc+e.note+e.cat+(e.station||'')).toLowerCase().includes(f.q.toLowerCase())));
  const g={};a.forEach(e=>(g[e.cat]=g[e.cat]||[]).push(e));const ac=allCats(),ks=ac.filter(k=>g[k]).concat(Object.keys(g).filter(k=>!ac.includes(k)));
- return`<p><b>${a.length} kayıt • ${money(sum(a))}</b></p>`+(ks.map(k=>`<div class="card"><div class="gh"><span>${icon(k)} <b>${esc(k)}</b> <span class="mu">${g[k].length} kayıt</span></span><b>${money(sum(g[k]))}</b></div>${g[k].map(row).join('')}</div>`).join('')||'<div class="card mu">Filtreye uyan kayıt yok.</div>')}
+ const hasF=f.q||f.c||f.t||f.a||f.b,totL=a.reduce((t,e)=>t+(e.liters||0),0);
+ return`<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 8px"><b>${a.length} kayıt • ${money(sum(a))}${totL?' • '+nf(totL)+' L':''}</b>${hasF?'<button class="btn s sm" onclick="clearF()">Filtreyi temizle</button>':''}</div>`+(ks.map(k=>`<div class="card"><div class="gh"><span>${icon(k)} <b>${esc(k)}</b> <span class="mu">${g[k].length} kayıt</span></span><b>${money(sum(g[k]))}</b></div>${g[k].map(row).join('')}</div>`).join('')||'<div class="card mu">Filtreye uyan kayıt yok.</div>')}
 function setF(k,v){f[k]=v;$('#lr').innerHTML=listRows()}
 // ---- Eylemler ----
 function go(v){if(v=='veh')v='home';view=v;edit=null;if(v!='veh')ev=null;render();scrollTo(0,0)}
@@ -391,8 +404,9 @@ function setCat(c){$('#c').value=c;document.querySelectorAll('#cs .chip[data-c]'
 // ---- Yolculuk ----
 function tsel(x){const ts=(db.trips||[]).filter(t=>t.vid==V().id);if(!ts.length)return'';const tv=edit?(x.tid||''):(db.activeTrip||'');return`<label>Yolculuk</label><select id="tr"><option value="">Yok</option>${ts.map(t=>`<option value="${t.id}" ${t.id==tv?'selected':''}>${esc(t.name)}</option>`).join('')}</select>`}
 function tripStats(t){const ex=db.expenses.filter(e=>e.tid==t.id),yk=ex.filter(e=>kind(e.cat)=='fuel'),fu=yk.filter(e=>e.km>0&&e.liters>0).sort((a,b)=>a.km-b.km),ks=ex.map(e=>e.km).filter(k=>k>0),ds=ex.map(e=>e.date).sort();
+ const base=fu.length>=2&&fu[0].full?fu[0]:null,exT=base?ex.filter(e=>e!=base):ex,ykT=base?yk.filter(e=>e!=base):yk;
  let c=null;if(fu.length>=2&&fu[0].full&&fu[fu.length-1].full){const dd=fu[fu.length-1].km-fu[0].km;if(dd>0)c=fu.slice(1).reduce((a,e)=>a+e.liters,0)/dd*100}
- return{fu,c,d:ks.length?Math.max(...ks)-Math.min(...ks):0,tot:sum(ex),fc:sum(yk),L:yk.reduce((a,e)=>a+(e.liters||0),0),from:ds[0],to:ds[ds.length-1]}}
+ return{fu,c,d:ks.length?Math.max(...ks)-Math.min(...ks):0,tot:sum(exT),fc:sum(ykT),L:ykT.reduce((a,e)=>a+(e.liters||0),0),from:ds[0],to:ds[ds.length-1]}}
 const tripCard=t=>{const s=tripStats(t),a=db.activeTrip==t.id,sg=cons(s.fu);
  return`<div class="card"><h2>🧭 ${esc(t.name)} ${a?'<span class="chip on" style="padding:2px 8px;min-height:0">Aktif</span>':''}</h2><div class="mu">${s.from?dt(s.from)+' – '+dt(s.to):'Henüz kayıt yok'}</div>
  <div class="g" style="margin-top:8px"><div class="k"><small>Mesafe</small><b>${s.d?nf(s.d)+' km':'—'}</b></div><div class="k"><small>Tüketim</small><b>${s.c?s.c.toFixed(1)+' L/100 km':'—'}</b></div>
