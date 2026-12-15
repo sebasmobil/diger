@@ -199,7 +199,7 @@ nav .ad.lp span{transform:scale(1.18);box-shadow:0 0 0 7px rgba(var(--sbm-accent
 <nav id="nv"></nav>
 <script>
 // ---- Veri ----
-const APP_VER='1.0.2',KEY='sm_arac_v1',$=s=>document.querySelector(s);
+const APP_VER='1.2',KEY='sm_arac_v1',$=s=>document.querySelector(s);
 const DEFC=[['Yakıt','⛽','fuel'],['Trafik Sigortası','🛡️','ins'],['Kasko','🚘','kasko'],['MTV','🏛️','mtv'],['Bakım/Servis','🔧','bakim'],['Lastik','🛞','lastik'],['Muayene','📋','muayene'],['Otopark','🅿️'],['Otoyol/HGS','🛣️'],['Yıkama','🧼'],['Ceza','⚠️'],['Onarım/Parça','🔩'],['Diğer','📦','other']].map(a=>({n:a[0],i:a[1],k:a[2]||''}));
 const DEF_ST=['Opet','Shell','BP','Petrol Ofisi','Total','Aytemiz','Alpet','Lukoil','Moil'];
 const REM=['Trafik Sigortası','Kasko','MTV','Muayene'];
@@ -214,7 +214,7 @@ const days=s=>Math.round((new Date(s)-new Date(iso(new Date())))/864e5);
 const nf=n=>Math.round(n).toLocaleString('tr-TR');
 let db,view='home',edit=null,ev=null,photo='',rp=365,hf='all',hp=0,f={q:'',c:'',a:'',b:'',t:''};
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.vehicles)return d}catch(e){}const d={vehicles:[],expenses:[],cats:[]};seed(d);return d}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Depolama dolu: fotoğrafları azaltın')}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){toast('Depolama dolu: fotoğrafı küçültün veya eski fotoğrafları silin');return false}}
 function seed(d){
  const v={id:'v1',brand:'Renault',model:'Clio 1.5 dCi',year:2019,plate:'34 ABC 123',fuel:'Dizel',startKm:62000,price:520000,value:430000,sample:1};
  d.vehicles.push(v);d.cur='v1';let km=62000,n=0,dd=new Date();dd.setDate(dd.getDate()-365);
@@ -249,7 +249,11 @@ const plate=p=>`<span class="plate"><b>TR</b>${esc(p||'—')}</span>`;
 function toast(t){const e=document.createElement('div');e.id='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2200)}
 function cons(ex){const fu=ex.filter(e=>kind(e.cat)=='fuel'&&e.km>0&&e.liters>0).sort((a,b)=>a.km-b.km),out=[];let pi=-1;
  fu.forEach((e,i)=>{if(e.full){if(pi>=0){let l=0;for(let j=pi+1;j<=i;j++)l+=fu[j].liters;const d=e.km-fu[pi].km;if(d>0)out.push({date:e.date,v:l/d*100})}pi=i}});return out}
-function perKm(v,ex,kmPool,useStart=true){const ks=(kmPool||ex).map(e=>e.km).filter(k=>k>0);if(!ks.length)return null;const mn=useStart?Math.min(+v.startKm||Infinity,...ks):Math.min(...ks);const d=Math.max(...ks)-mn;return d>0?sum(ex)/d:null}
+function perKm(v,ex,kmPool){const ks=(kmPool||ex).map(e=>e.km).filter(k=>k>0);if(!ks.length)return null;const mx=Math.max(...ks),mn=Math.min(...ks),d=mx>mn?mx-mn:(v.startKm>0&&mx>v.startKm?mx-v.startKm:0);return d>0?sum(ex)/d:null}
+function fuelPerKm(v,ex){const fu=ex.filter(e=>kind(e.cat)=='fuel'&&e.km>0&&e.amount>0).sort((a,b)=>a.km-b.km);
+ if(fu.length<2)return fu.length==1&&v.startKm>0&&fu[0].km>v.startKm?fu[0].amount/(fu[0].km-v.startKm):null;
+ const ff=fu.filter(e=>e.full);if(ff.length>=2){const i0=fu.indexOf(ff[0]),i1=fu.indexOf(ff[ff.length-1]),dd=fu[i1].km-fu[i0].km;if(dd>0)return fu.slice(i0+1,i1+1).reduce((a,e)=>a+e.amount,0)/dd}
+ const dd=fu[fu.length-1].km-fu[0].km;return dd>0?fu.slice(1).reduce((a,e)=>a+e.amount,0)/dd:null}
 function rems(v){const ex=exAll(v),r=[];
  db.catList.filter(x=>['ins','kasko','mtv','muayene'].includes(x.k)).forEach(({n:c})=>{const l=ex.filter(e=>e.cat==c&&e.end).sort((a,b)=>b.end.localeCompare(a.end))[0];if(l){const d=days(l.end);
   r.push({t:c,lv:d<0?'r':d<=30?'y':'g',k:d,x:(d<0?-d+' gün geçti':d+' gün kaldı')+' — '+dt(l.end)+(l.co?' — '+l.co:''),sg:l.end})}});
@@ -281,9 +285,9 @@ home(){const v=V(),all=exps(),t=iso(new Date()),al=rems(v).filter(r=>r.lv!='g');
  const exP=hp?all.filter(e=>e.date>=off(-hp)):all,exS=all.filter(inScope),exF=exP.filter(inScope);
  const pLbl={0:'Baştan beri',365:'Son 12 ay',90:'Son 3 ay',30:'Son 30 gün'}[hp];
  const c=cons(exP),lastC=c.length?c[c.length-1].v:null,avgC=c.length?c.reduce((a,x)=>a+x.v,0)/c.length:null;
- const fuP=exP.filter(e=>kind(e.cat)=='fuel'),pkAll=perKm(v,exF,exP,hp==0),pkFuel=perKm(v,fuP,exP,hp==0);
+ const fuF=exP.filter(e=>kind(e.cat)=='fuel'&&e.km>0).sort((a,b)=>a.km-b.km),ffF=fuF.filter(e=>e.full),ksP=exP.map(e=>e.km).filter(k=>k>0),exPk=(hf=='all'&&ffF.length>=2&&ksP.length&&Math.min(...ksP)>=ffF[0].km)?exF.filter(e=>e!=ffF[0]):exF,pkAll=perKm(v,exPk,exP),pkFuel=fuelPerKm(v,exP);
  const totL=hf=='fuel'?exF.reduce((a,e)=>a+(e.liters||0),0):0;
- const pkHtml=hf=='all'?(pkFuel?`<b>${money(pkFuel)}</b><small style="margin-top:2px">Yakıt • Genel: ${money(pkAll)}</small>`:`<b>${pkAll?money(pkAll):'—'}</b>`):`<b>${pkAll?money(pkAll):'—'}</b>`;
+ const pkHtml=hf=='all'?(pkFuel?`<b>${money(pkFuel)}</b><small style="margin-top:2px">Yakıt • Genel: ${money(pkAll)}</small>`:`<b>${pkAll?money(pkAll):'—'}</b>`):hf=='fuel'?`<b>${pkFuel?money(pkFuel):'—'}</b>`:`<b>${pkAll?money(pkAll):'—'}</b>`;
  return`<div class="strip" style="padding-bottom:2px">${[['all','Tümü'],['fuel','⛽ Yakıt'],['maint','🔧 Bakım'],['fixed','🛡️ Sabit']].map(o=>`<button class="chip ${hf==o[0]?'on':''}" onclick="hf='${o[0]}';render()">${o[1]}</button>`).join('')}</div>
  <div class="strip">${[[0,'Baştan beri'],[365,'Son 12 ay'],[90,'Son 3 ay'],[30,'Son 30 gün']].map(o=>`<button class="chip ${hp==o[0]?'on':''}" onclick="hp=${o[0]};render()">${o[1]}</button>`).join('')}</div>
  <div class="g"><div class="k"><small>${pLbl}</small><b>${money(sum(exF))}</b>${totL?`<small style="margin-top:2px">${nf(totL)} L yakıt</small>`:''}</div><div class="k"><small>Bu ay</small><b>${money(sum(exS.filter(e=>e.date.slice(0,7)==t.slice(0,7))))}</b></div>
@@ -316,7 +320,7 @@ rep(){const v=V(),all=exps(),ex=all.filter(e=>!rp||e.date>=off(-rp)),m={};ex.for
  <div class="card"><h2>İstasyon bazlı yakıt</h2>${Object.entries(st).sort((a,b)=>b[1].a-a[1].a).map(([s,x])=>`<div class="row"><div class="rb"><b>${esc(s)}</b><small>${x.l?'Ort. '+(x.a/x.l).toFixed(2)+' ₺/L':''}</small></div><div class="am">${money(x.a)}</div></div>`).join('')||'<p class="mu">Yakıt kaydı yok.</p>'}</div>`},
 rem(){const r=rems(V());return`<h2>Hatırlatıcılar</h2>${r.map(alertH).join('')||'<div class="card mu">Sigorta, kasko, MTV veya muayene kaydı girerken "Bitiş / sonraki tarih" alanını doldurun; bakım için "Sonraki bakım km" girin.</div>'}`},
 veh(){
- return`<button class="btn" onclick="addV()">➕ Araç ekle</button>${db.vehicles.length?'':'<div class="card mu">Henüz araç yok. Başlamak için bir araç ekle.</div>'}${db.vehicles.map(v=>{const ex=exAll(v),tot=sum(ex),am=Math.max(0,(+v.price||0)-(+v.value||0)),dk=curKm(v)-(+v.startKm||0);
+ return`<button class="btn" onclick="addV()">➕ Araç ekle</button>${db.vehicles.length?'':'<div class="card mu">Henüz araç yok. Başlamak için bir araç ekle.</div>'}${db.vehicles.map(v=>{const ex=exAll(v),tot=sum(ex),am=Math.max(0,(+v.price||0)-(+v.value||0)),ks=ex.map(e=>e.km).filter(k=>k>0),dk=+v.startKm>0?curKm(v)-(+v.startKm):(ks.length>=2?Math.max(...ks)-Math.min(...ks):0);
  return`<div class="card">${plate(v.plate)}<h2 style="margin-top:8px">${esc(v.brand+' '+v.model)} ${v.year||''}</h2><div class="mu">${esc(v.fuel)} • ${nf(curKm(v))} km</div>
  <p>Masraflar: <b>${money(tot)}</b><br>Amortisman (alış − güncel değer): <b>${money(am)}</b><br>Toplam sahip olma maliyeti: <b>${money(tot+am)}</b>${dk>0?`<br>Km başı: <b>${money((tot+am)/dk)}</b>`:''}</p>
  <button class="btn s" onclick="editV('${v.id}')">Düzenle</button><button class="btn d" onclick="delV('${v.id}')">Sil</button></div>`}).join('')}`},
@@ -338,20 +342,23 @@ function setF(k,v){f[k]=v;$('#lr').innerHTML=listRows()}
 function go(v){if(v=='veh')v='home';view=v;edit=null;if(v!='veh')ev=null;render();scrollTo(0,0)}
 function editExp(id){edit=id;const h=VIEWS.add();openWin(h);edit=id;updForm()}
 function del(id){const e=db.expenses.find(x=>x.id==id);if(!e)return;ask('Kayıt silinsin mi?',`<b>${esc(e.desc||e.cat)}</b><br>${dt(e.date)} • ${money(e.amount)}`,()=>{db.expenses=db.expenses.filter(x=>x.id!=id);save();toast('Kayıt silindi');render()})}
-function updForm(){const c=$('#c').value;const k=kind(c);$('#bf').hidden=k!='fuel';$('#be').hidden=!['ins','kasko','mtv','muayene','bakim','lastik'].includes(k);$('#bn').hidden=k!='bakim';$('#bc').hidden=!['ins','kasko'].includes(k);ctr()}
-function calc(w){const l=+$('#l').value,u=+$('#u').value,a=+$('#a').value;
- if(w=='a'){if(l>0&&a>0)$('#u').value=+(a/l).toFixed(2);else if(u>0&&a>0)$('#l').value=+(a/u).toFixed(2)}
- else if(l>0&&u>0)$('#a').value=+(l*u).toFixed(2)}
+const RF=()=>$('#md')||$('#app'),$f=s=>RF().querySelector(s);
+function updForm(root){const r=root||RF(),q=s=>r.querySelector(s),c=q('#c').value,k=kind(c);q('#bf').hidden=k!='fuel';q('#be').hidden=!['ins','kasko','mtv','muayene','bakim','lastik'].includes(k);q('#bn').hidden=k!='bakim';q('#bc').hidden=!['ins','kasko'].includes(k);ctr()}
+function calc(w){const l=+$f('#l').value,u=+$f('#u').value,a=+$f('#a').value;
+ if(w=='a'){if(l>0&&a>0)$f('#u').value=+(a/l).toFixed(2);else if(u>0&&a>0)$f('#l').value=+(a/u).toFixed(2)}
+ else if(l>0&&u>0)$f('#a').value=+(l*u).toFixed(2)}
 function pick(i){const fl=i.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.6);$('#pv').src=photo;$('#pv').hidden=false};im.src=r.result};r.readAsDataURL(fl)}
 function img(id){const e=db.expenses.find(x=>x.id==id),o=document.createElement('div');o.id='ov';o.onclick=()=>o.remove();o.innerHTML=`<img src="${e.photo}" alt="Fatura">`;document.body.append(o)}
-function saveExp(more){if(!V()){toast('Önce araç ekleyin');return}const g=i=>$('#'+i).value,n=i=>parseFloat(String(g(i)).replace(',','.'))||0,c=g('c'),
- o={id:edit||uid(),vid:V().id,date:g('d'),cat:c,amount:n('a'),km:Math.round(n('k')),desc:g('ds').trim(),note:g('nt').trim(),liters:kind(c)=='fuel'?n('l'):0,unit:kind(c)=='fuel'?n('u'):0,full:kind(c)=='fuel'&&$('#fu').checked,station:g('st').trim(),end:g('en'),nextKm:kind(c)=='bakim'?Math.round(n('nk')):0,co:g('co').trim(),tid:$('#tr')?g('tr'):'',photo};
+function saveExp(more){if(!V()){toast('Önce araç ekleyin');return}const g=i=>$f('#'+i).value,n=i=>parseFloat(String(g(i)).replace(',','.'))||0,c=g('c'),
+ o={id:edit||uid(),vid:V().id,date:g('d'),cat:c,amount:n('a'),km:Math.round(n('k')),desc:g('ds').trim(),note:g('nt').trim(),liters:kind(c)=='fuel'?n('l'):0,unit:kind(c)=='fuel'?n('u'):0,full:kind(c)=='fuel'&&$f('#fu').checked,station:g('st').trim(),end:g('en'),nextKm:kind(c)=='bakim'?Math.round(n('nk')):0,co:g('co').trim(),tid:$f('#tr')?g('tr'):'',photo};
  if(!o.date||o.amount<=0){toast('Tarih ve tutar girin');return}
- const i=db.expenses.findIndex(e=>e.id==o.id);if(i>=0){o.sample=db.expenses[i].sample;db.expenses[i]=o}else db.expenses.push(o);window.lc=c;save();toast('Kaydedildi');if($('#md')){closeWin();render()}else if(more&&!edit){render();scrollTo(0,0)}else go('list')}
+ const i=db.expenses.findIndex(e=>e.id==o.id),prev=i>=0?db.expenses[i]:null;if(i>=0){o.sample=prev.sample;db.expenses[i]=o}else db.expenses.push(o);
+ if(!save()){if(prev)db.expenses[i]=prev;else db.expenses.pop();return}
+ window.lc=c;toast('Kaydedildi');if($('#md')){closeWin();render()}else if(more&&!edit){render();scrollTo(0,0)}else go('list')}
 function saveV(){const g=i=>$('#'+i).value.trim(),o={id:ev||uid(),brand:g('vb'),model:g('vm'),year:+g('vy'),plate:g('vp').toUpperCase(),fuel:g('vf'),startKm:+g('vk')||0,price:+g('vpr')||0,value:+g('vv')||0};
  if(!o.brand&&!o.model){toast('Marka veya model girin');return}
  const i=db.vehicles.findIndex(v=>v.id==o.id);if(i>=0){o.sample=db.vehicles[i].sample;db.vehicles[i]=o}else{db.vehicles.push(o);db.cur=o.id}closeWin2();ev=null;save();toast('Araç kaydedildi');vehRefresh()}
-function delV(id){const v=db.vehicles.find(x=>x.id==id);if(!v)return;const ex=db.expenses.filter(e=>e.vid==id);ask('Araç silinsin mi?',`<b>${esc(v.brand+' '+v.model)} ${esc(v.plate)}</b><br>Bu araca ait <b>${ex.length} masraf kaydı</b> (${money(sum(ex))}) ve yolculukları da silinir.`,()=>{db.vehicles=db.vehicles.filter(x=>x.id!=id);db.expenses=db.expenses.filter(e=>e.vid!=id);db.trips=(db.trips||[]).filter(t=>t.vid!=id);if(db.cur==id)db.cur=db.vehicles[0]?.id;save();toast('Araç silindi');vehRefresh()})}
+function delV(id){const v=db.vehicles.find(x=>x.id==id);if(!v)return;const ex=db.expenses.filter(e=>e.vid==id);ask('Araç silinsin mi?',`<b>${esc(v.brand+' '+v.model)} ${esc(v.plate)}</b><br>Bu araca ait <b>${ex.length} masraf kaydı</b> (${money(sum(ex))}) ve yolculukları da silinir.`,()=>{db.vehicles=db.vehicles.filter(x=>x.id!=id);db.expenses=db.expenses.filter(e=>e.vid!=id);const rmT=(db.trips||[]).filter(t=>t.vid==id).map(t=>t.id);if(rmT.includes(db.activeTrip))db.activeTrip='';db.trips=(db.trips||[]).filter(t=>t.vid!=id);if(db.cur==id)db.cur=db.vehicles[0]?.id||'';save();toast('Araç silindi');vehRefresh()})}
 function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
 function exp(t){if(t=='json')return dl('arac-takip-yedek.json',JSON.stringify(db),'application/json');
  const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"',h='Tarih;Araç;Kategori;Tutar;KM;Litre;Birim Fiyat;İstasyon;Açıklama;Not;Yolculuk;Şirket/Poliçe;Bitiş;Sonraki Bakım Km\n';
@@ -429,7 +436,7 @@ document.addEventListener('focusin',e=>{const t=e.target;if(t.matches('input:not
 function openWin(h){closeWin();const o=document.createElement('div');o.id='md';o.innerHTML=`<div class="mc" role="dialog" aria-modal="true"><button class="btn s mx" onclick="closeWin()" aria-label="Kapat">✕</button>${h}</div>`;o.onclick=e=>{if(e.target==o&&!lpGuard)closeWin()};document.body.prepend(o);document.body.style.overflow='hidden'}
 function closeWin(){closeWin2();const o=$('#md');if(o)o.remove();document.body.style.overflow='';edit=null;ev=null}
 // ---- Kategoriler ----
-function migrate(){db.read=db.read||{};db.trips=db.trips||[];db.stations=db.stations||DEF_ST.slice();if(!db.catList){db.catList=DEFC.map(c=>({...c}));(db.cats||[]).forEach(n=>{if(!db.catList.some(x=>x.n==n))db.catList.splice(db.catList.length-1,0,{n,i:'🏷️',k:''})})}if(!db.catList.some(c=>c.k=='other'))db.catList.push({n:'Diğer',i:'📦',k:'other'})}
+function migrate(){db.read=db.read||{};db.trips=db.trips||[];db.stations=db.stations||DEF_ST.slice();if(!db.catList){db.catList=DEFC.map(c=>({...c}));(db.cats||[]).forEach(n=>{if(!db.catList.some(x=>x.n==n))db.catList.splice(db.catList.length-1,0,{n,i:'🏷️',k:''})})}if(!db.catList.some(c=>c.k=='other'))db.catList.push({n:'Diğer',i:'📦',k:'other'});if(!db.vehicles.find(v=>v.id==db.cur))db.cur=db.vehicles[0]?.id||'';if(db.activeTrip&&!db.trips.find(t=>t.id==db.activeTrip))db.activeTrip=''}
 function catStrip(sel){return`<div class="strip" id="cs">${db.catList.map(c=>`<button type="button" class="chip ${c.n==sel?'on':''}" data-c="${esc(c.n)}" onclick="setCat(this.dataset.c)">${esc(c.i)} ${esc(c.n)}</button>`).join('')}<button type="button" class="chip" onclick="catMgr()">✎ Ekle / Düzenle</button></div>`}
 function ctr(){}
 function refreshCats(){const c=$('#cs'),h=$('#c');if(c&&h){c.outerHTML=catStrip(h.value);ctr()}}
@@ -454,7 +461,7 @@ function addSt(){const el=$('#sn'),n=el.value.trim();if(!n)return toast('İstasy
 function renSt(i,el){const old=db.stations[i],n=el.value.trim();if(!n||n==old){el.value=old;return}if(db.stations.some((x,j)=>j!=i&&x.toLowerCase()==n.toLowerCase())){toast('Bu istasyon zaten var');el.value=old;return}
  db.stations[i]=n;db.expenses.forEach(e=>{if(e.station==old)e.station=n});if($('#st')&&$('#st').value==old)$('#st').value=n;save();refreshSt();toast('İstasyon güncellendi')}
 function delSt(i){const n=db.stations[i],c=db.expenses.filter(e=>e.station==n).length;ask('İstasyon silinsin mi?',`<b>${esc(n)}</b><br>Listeden kalkar. Bu istasyona ait ${c} kayıt silinmez, istasyon adı kayıtlarda kalır.`,()=>{db.stations.splice(i,1);save();if($('#sl'))$('#sl').innerHTML=stList();refreshSt();toast('İstasyon silindi')})}
-function catGo(c){f={q:'',c:c,a:'',b:'',t:''};go('list')}
+function catGo(c){f={q:'',c:c,a:hp?off(-hp):'',b:'',t:''};go('list')}
 const tabOf=v=>({veh:'set',rem:'home'})[v]||v;
 let AL=[],alLaunch=false;
 const alertsAll=()=>db.vehicles.flatMap(v=>rems(v).map(o=>({...o,vn:v.plate||v.model})));
@@ -498,7 +505,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#ov')){if($('#md
 let sy=0;new MutationObserver(()=>{const on=!!document.querySelector('#md,#md2,#ov'),b=document.body,l=b.classList.contains('lk');if(on&&!l){sy=scrollY;b.style.top=-sy+'px';b.classList.add('lk')}else if(!on&&l){b.classList.remove('lk');b.style.top='';scrollTo(0,sy)}}).observe(document.body,{childList:true});
 // ---- Sekmeler arası kaydırma ----
 const TABS=['home','list','add','rep','trip'];let anim=false,sy0=0;
-function mk2(next,dir){const vw=$('#vw'),b=document.createElement('main');b.id='app2';b.innerHTML=VIEWS[next]();if(next=='add')b.querySelectorAll('#be,#bn,#bc').forEach(e=>e.hidden=true);b.style.top=Math.max(0,scrollY)+'px';b.style.transform=`translateX(${dir<0?vw.clientWidth:-vw.clientWidth}px)`;vw.appendChild(b);return b}
+function mk2(next,dir){const vw=$('#vw'),b=document.createElement('main');b.id='app2';b.innerHTML=VIEWS[next]();if(next=='add')updForm(b);b.style.top=Math.max(0,scrollY)+'px';b.style.transform=`translateX(${dir<0?vw.clientWidth:-vw.clientWidth}px)`;vw.appendChild(b);return b}
 function slideEnd(next,dir,commit){const a=$('#app'),b=$('#app2'),W=$('#vw').clientWidth;if(!b){go(next);return}anim=true;const t='transform .26s cubic-bezier(.2,.8,.2,1)';a.style.transition=b.style.transition=t;
  if(commit){a.style.transform=`translateX(${dir*W}px)`;b.style.transform='translateX(0)'}else{a.style.transform='translateX(0)';b.style.transform=`translateX(${dir<0?W:-W}px)`}
  setTimeout(()=>{b.remove();a.style.transition=a.style.transform='';anim=false;if(commit){sy=0;go(next)}},280)}
